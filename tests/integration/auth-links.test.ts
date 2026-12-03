@@ -5,19 +5,34 @@ import { generateLinkToken, hashLinkToken } from '@/server/crypto/link-tokens';
 import type { MemberActor } from '@/server/policies';
 import { sessionActor, signIn, signUp } from '@/server/services/auth';
 import { createLink, currentLink, extendLink, resolve, revokeLink } from '@/server/services/links';
-import { changeRequestStatus, createRequest, editRequest, getRequest, listRequests } from '@/server/services/requests';
+import {
+  changeRequestStatus,
+  createRequest,
+  editRequest,
+  getRequest,
+  listRequests,
+} from '@/server/services/requests';
 import { saveTemplate } from '@/server/services/templates';
 import { MiB } from '@/domain/limits';
 
 const account = () => ({
-  email: `${randomUUID()}@example.com`, password: 'valid-test-password', name: 'Test owner', workspace: 'Test agency',
+  email: `${randomUUID()}@example.com`,
+  password: 'valid-test-password',
+  name: 'Test owner',
+  workspace: 'Test agency',
 });
 const owner = account();
 const other = account();
 const request = {
-  title: 'Creative kit', clientName: 'Test client', contactName: 'Test contact', message: '',
-  brandColor: '#abcdef', dueDate: '',
-  slots: [{ label: 'Logo', hint: '', kind: 'LOGO', allowedTypes: ['SVG'], maxBytes: MiB, required: true }],
+  title: 'Creative kit',
+  clientName: 'Test client',
+  contactName: 'Test contact',
+  message: '',
+  brandColor: '#abcdef',
+  dueDate: '',
+  slots: [
+    { label: 'Logo', hint: '', kind: 'LOGO', allowedTypes: ['SVG'], maxBytes: MiB, required: true },
+  ],
 };
 let a: MemberActor, b: MemberActor;
 let aToken: string, aRequest: string, bRequest: string;
@@ -28,7 +43,10 @@ beforeAll(async () => {
   const actors = await Promise.all([sessionActor(aToken), signUp(other).then(sessionActor)]);
   if (!(actors[0] && actors[1])) throw new Error('Could not establish test sessions.');
   [a, b] = actors as [MemberActor, MemberActor];
-  [aRequest, bRequest] = await Promise.all([createRequest(a, request), createRequest(b, request)]).then(rows => rows.map(row => row.id));
+  [aRequest, bRequest] = await Promise.all([
+    createRequest(a, request),
+    createRequest(b, request),
+  ]).then((rows) => rows.map((row) => row.id));
 });
 
 afterAll(async () => {
@@ -39,7 +57,15 @@ afterAll(async () => {
     });
     await db.$transaction(async (tx) => {
       await tx.$executeRaw`SET LOCAL dropdesk.purge = 'on'`;
-      await tx.workspace.deleteMany({ where: { id: { in: users.flatMap(({ memberships }) => memberships.map(({ workspaceId }) => workspaceId)) } } });
+      await tx.workspace.deleteMany({
+        where: {
+          id: {
+            in: users.flatMap(({ memberships }) =>
+              memberships.map(({ workspaceId }) => workspaceId),
+            ),
+          },
+        },
+      });
       await tx.user.deleteMany({ where: { id: { in: users.map(({ id }) => id) } } });
     });
   } finally {
@@ -49,23 +75,34 @@ afterAll(async () => {
 
 describe('agency sign-in', () => {
   it('creates an owner and workspace together and rejects duplicate email without a second workspace', async () => {
-    const memberships = await db.membership.findMany({ where: { userId: a.userId }, include: { workspace: true } });
+    const memberships = await db.membership.findMany({
+      where: { userId: a.userId },
+      include: { workspace: true },
+    });
     expect(memberships).toHaveLength(1);
     expect(memberships[0]).toMatchObject({ role: 'OWNER', workspace: { name: owner.workspace } });
-    await expect(signUp({ ...owner, email: owner.email.toUpperCase(), workspace: 'Duplicate fixture' })).rejects.toMatchObject({ code: 'DUPLICATE_EMAIL' });
+    await expect(
+      signUp({ ...owner, email: owner.email.toUpperCase(), workspace: 'Duplicate fixture' }),
+    ).rejects.toMatchObject({ code: 'DUPLICATE_EMAIL' });
     expect(await db.workspace.count({ where: { name: 'Duplicate fixture' } })).toBe(0);
-    expect((await db.user.findUniqueOrThrow({ where: { id: a.userId } })).passwordHash).toMatch(/^\$argon2id\$/);
+    expect((await db.user.findUniqueOrThrow({ where: { id: a.userId } })).passwordHash).toMatch(
+      /^\$argon2id\$/,
+    );
   });
 
   it('allows attempts from another IP and clears throttling when the window expires', async () => {
     const address = ip();
     const now = new Date();
     for (let attempt = 0; attempt < 5; attempt++) {
-      await expect(signIn({ ...owner, password: 'wrong-test-password' }, address, now)).rejects.toMatchObject({ code: 'INVALID_LOGIN' });
+      await expect(
+        signIn({ ...owner, password: 'wrong-test-password' }, address, now),
+      ).rejects.toMatchObject({ code: 'INVALID_LOGIN' });
     }
     await expect(signIn(owner, address, now)).rejects.toMatchObject({ code: 'THROTTLED' });
     await expect(signIn(owner, ip(), now).then(sessionActor)).resolves.toEqual(a);
-    await expect(signIn(owner, address, new Date(now.getTime() + 15 * 60_000)).then(sessionActor)).resolves.toEqual(a);
+    await expect(
+      signIn(owner, address, new Date(now.getTime() + 15 * 60_000)).then(sessionActor),
+    ).resolves.toEqual(a);
   });
 
   it('reloads membership for an already issued session', async () => {
@@ -98,7 +135,9 @@ describe('request tenancy', () => {
   it('lists only the current tenant and rejects foreign slot IDs on edit', async () => {
     expect((await listRequests(a)).map(({ id }) => id)).toEqual([aRequest]);
     const { slots } = await getRequest(b, bRequest);
-    await expect(editRequest(a, aRequest, { ...request, slots: [{ ...request.slots[0], id: slots[0].id }] })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(
+      editRequest(a, aRequest, { ...request, slots: [{ ...request.slots[0], id: slots[0].id }] }),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
     expect((await getRequest(a, aRequest)).slots).toHaveLength(1);
   });
 });
@@ -132,9 +171,19 @@ describe('share capabilities', () => {
     await expect(resolve(generateLinkToken(), ip())).rejects.toMatchObject({ code: 'LINK_CLOSED' });
   });
 
+  it('extends expiry while preserving the active token', async () => {
+    const now = new Date();
+    const issued = await createLink(a, aRequest, 7, now);
+    const extended = await extendLink(a, aRequest, 12, now);
+    const latest = await currentLink(a, aRequest);
+    expect(extended.expiresAt.getTime()).toBeGreaterThan(issued.expiresAt.getTime());
+    expect(latest).toEqual({ token: issued.token, expiresAt: extended.expiresAt });
+  });
+
   it('throttles repeated failed lookups by IP', async () => {
     const address = ip();
-    for (let i = 0; i < 30; i++) await expect(resolve('invalid', address)).rejects.toMatchObject({ code: 'LINK_CLOSED' });
+    for (let i = 0; i < 30; i++)
+      await expect(resolve('invalid', address)).rejects.toMatchObject({ code: 'LINK_CLOSED' });
     await expect(resolve('invalid', address)).rejects.toMatchObject({ code: 'THROTTLED' });
   });
 });

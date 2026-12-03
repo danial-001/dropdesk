@@ -27,13 +27,16 @@ async function upload(request: Request, { params }: Context) {
 export { upload as POST, upload as PUT };
 
 export async function GET(request: Request, { params }: Context) {
-  const { token, path: [resource, id, extra] } = await params;
+  const {
+    token,
+    path: [resource, id, extra],
+  } = await params;
   try {
-    if (extra || !['thumbs', 'logo'].includes(resource)) throw new DomainError('NOT_FOUND');
+    if (extra || (resource === 'logo' && id) || !['thumbs', 'logo'].includes(resource))
+      throw new DomainError('NOT_FOUND');
     const actor = await resolve(token, ipAddress(request.headers), clientClock(request.headers));
-    const file = resource === 'thumbs'
-      ? await thumbnail(actor, id)
-      : await readLogo(actor, actor.requestId);
+    const file =
+      resource === 'thumbs' ? await thumbnail(actor, id) : await readLogo(actor, actor.requestId);
     return new Response(file.stream, { headers: file.headers });
   } catch (error) {
     return apiError(error);

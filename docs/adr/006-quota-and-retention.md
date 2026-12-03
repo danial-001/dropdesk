@@ -1,6 +1,6 @@
 # ADR 006 — Demo limits and retention
 
-Date 2026-12-03 · Status Proposed
+Date 2026-12-03 · Status Accepted
 
 ## Context
 

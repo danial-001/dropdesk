@@ -1,6 +1,6 @@
 # ADR 001 — Capability links and private storage
 
-Date 2026-12-03 · Status Proposed
+Date 2026-12-03 · Status Accepted
 
 ## Context
 

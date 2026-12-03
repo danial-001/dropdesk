@@ -1,6 +1,6 @@
 # ADR 002 — Version-pinned review
 
-Date 2026-12-03 · Status Proposed
+Date 2026-12-03 · Status Accepted
 
 ## Context
 

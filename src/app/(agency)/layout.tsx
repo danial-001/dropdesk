@@ -5,6 +5,20 @@ import { getWorkspace } from '@/server/services/workspaces';
 
 export default async function AgencyLayout({ children }: { children: React.ReactNode }) {
   const actor = await requireMember();
-  const [workspace, unread] = await Promise.all([pageResource(getWorkspace(actor)), unreadActivity(actor)]);
-  return <AgencyShell workspace={workspace} unread={unread}>{children}</AgencyShell>;
+  const [workspace, unread] = await Promise.all([
+    pageResource(getWorkspace(actor)),
+    unreadActivity(actor),
+  ]);
+  return (
+    <AgencyShell
+      workspace={{
+        name: workspace.name,
+        userName: workspace.userName,
+        hasLogo: !!workspace.logoKey,
+      }}
+      unread={unread}
+    >
+      {children}
+    </AgencyShell>
+  );
 }

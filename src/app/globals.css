@@ -50,17 +50,6 @@ h1, h2, h3 { font-family: var(--font-display), system-ui, sans-serif; }
 .wordmark-light { color: var(--paper); }
 .wordmark-light > span > span { color: var(--lime-400); }
 
-.brand-preview {
-  min-height: 100svh;
-  padding: clamp(1.5rem, 7vw, 7rem);
-  background: var(--navy-900);
-  color: var(--paper);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: start;
-}
-.brand-preview h1 { margin-block: 2rem .75rem; font: 800 clamp(2.5rem, 8vw, 6rem)/.98 var(--font-display), sans-serif; letter-spacing: -.045em; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

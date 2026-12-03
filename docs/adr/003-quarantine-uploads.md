@@ -1,6 +1,6 @@
 # ADR 003 — Direct uploads with quarantine and finalize
 
-Date 2026-12-03 · Status Proposed
+Date 2026-12-03 · Status Accepted
 
 ## Context
 

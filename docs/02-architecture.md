@@ -47,6 +47,7 @@ Actors: `{ kind: 'member', userId, workspaceId, role }` or `{ kind: 'link', link
 - `Activity` (id, workspaceId, requestId, slotId?, versionId?, type, actorUserId?, actorLinkId?, data jsonb, createdAt) · `ActivityRead` (userId, workspaceId, lastReadAt)
 - `PendingUpload` (id, linkId or userId, slotId, quarantineKey unique, declaredName, declaredBytes, expiresAt, createdAt): the only way a quarantine key can be finalized
 - `RateBucket` (key, windowStart, count) for login and link-lookup throttling
+- `StorageDelete` tracks private keys whose database references have been removed. The sweep retries storage deletions.
 
 ### Invariants enforced in SQL (hand-written migration)
 
@@ -74,3 +75,10 @@ CSP with nonces; `frame-ancestors 'none'`; `Referrer-Policy: no-referrer` on `/r
 ### ADRs to write
 
 001 capability links and private storage · 002 version-pinned review · 003 direct-to-storage uploads with quarantine and finalize · 004 JWT sessions and per-workspace tenancy · 005 magic-byte allow-list and safe previews · 006 live-demo limits and retention sweep.
+
+## Implementation notes
+
+- Issue, finalize, review, link lifecycle and request status changes serialize on the workspace row. Finalize also locks the slot and reevaluates access, available quota and the real file before recording a version.
+- Local uploads use a short-lived HMAC signed PUT target. Private Blob client tokens are scoped to one key and cannot overwrite it. An already-issued Blob token can still write its quarantine object until its ticket expires. Finalize checks the capability again before it can record that upload.
+- Upload and logo state use compensating storage deletion for failed writes. Workspace deletion and retention queue their storage keys in the same transaction as the database changes. Failed deletes are retried by the sweep.
+- Browser tests use production code. They expire a single test-owned link directly in disposable local Postgres because the test clock header remains disabled in production builds.

@@ -1,6 +1,6 @@
 # ADR 005 — File signatures and safe previews
 
-Date 2026-12-03 · Status Proposed
+Date 2026-12-03 · Status Accepted
 
 ## Context
 

@@ -58,3 +58,12 @@
 - Accessibility — The wordmark now has an image role. The avatar and brand kit links include their visible labels in their names. The file title is the review button and the file metadata and status describe it.
 - Decisions/assumptions — The hosted build ignores the test clock headers. The production-build expiry test backdates its own fixture link in local Postgres. Browser traces, video and generic failure page snapshots are disabled to avoid recording tokens or form inputs.
 - Commit — test: cover production browser journeys and wire CI
+
+## Phase 7 — QA, README and self-review — 2026-12-04
+
+- Done — Added the README and coverage matrix, updated the architecture, and marked the six ADRs Accepted. Reviewed tenant checks, session and link handling, upload validation, storage compensation, download headers and dependency scope.
+- Changes from review — The agency can still see its last note after the client replaces a file. The archived note stays in append-only activity and the new client version clears the active note. Agency markup now receives a Boolean for logo presence. The request activity read verifies scope, and the temporary upload sweep measures age from creation.
+- Tests — Lint, strict TypeScript and production build passed. 38 unit tests and 35 real Postgres or disk storage tests passed. All 12 Chromium and WebKit cases passed together on the production build in 3.2 minutes. Axe returned zero serious or critical findings. An earlier Prisma schema-engine setup failure cleared on retry.
+- Decisions/assumptions — HEIC files can be stored by signature, and a WebP preview is generated only when the installed sharp decoder can read the file. Hosted Blob and physical phone checks remain pending.
+- Runtime dependencies — Next.js and React provide routes, server rendering and interactive forms. Zod validates boundaries. Prisma, adapter-pg and pg connect to PostgreSQL, and dotenv loads the local CLI environment. sharp rasterizes previews and brand artwork. File, auth and UI dependencies are documented in Phases 3–5.
+- Commit — fix: preserve review history and document DropDesk QA

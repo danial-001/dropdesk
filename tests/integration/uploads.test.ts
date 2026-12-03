@@ -13,25 +13,45 @@ import { acceptedZip, originalFile, thumbnail } from '@/server/services/files';
 import { createLink, resolve, revokeLink } from '@/server/services/links';
 import { deleteWorkspace, sweep } from '@/server/services/purge';
 import { createRequest, getRequest, changeRequestStatus } from '@/server/services/requests';
-import { getVersions, reviewFile } from '@/server/services/review';
+import { getReviewHistory, reviewFile } from '@/server/services/review';
 import { finalizeUpload, issueUpload, receiveLocalUpload } from '@/server/services/uploads';
 import { LocalStorage } from '@/server/storage/local';
 import type { FileStorage } from '@/server/storage/types';
 import type { Actor, MemberActor } from '@/server/policies';
 
-const svg = (color: string) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="${color}"/></svg>`);
+const svg = (color: string) =>
+  Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="${color}"/></svg>`,
+  );
 const data = svg('#324E90');
 const email = () => `${randomUUID()}@example.com`;
 let root: string, files: LocalStorage, owner: MemberActor, other: MemberActor;
 let otherRequest: Awaited<ReturnType<typeof getRequest>>;
-const slotInput = { label: '../Primary logo', hint: '', kind: 'LOGO', allowedTypes: ['SVG'], maxBytes: MiB, required: true };
+const slotInput = {
+  label: '../Primary logo',
+  hint: '',
+  kind: 'LOGO',
+  allowedTypes: ['SVG'],
+  maxBytes: MiB,
+  required: true,
+};
 const content = {
-  title: 'Brand kit', clientName: 'Café Lumen', contactName: 'John', message: '',
-  brandColor: '#115450', dueDate: '', slots: [slotInput],
+  title: 'Brand kit',
+  clientName: 'Café Lumen',
+  contactName: 'John',
+  message: '',
+  brandColor: '#115450',
+  dueDate: '',
+  slots: [slotInput],
 };
 
 async function agency(name: string) {
-  const token = await signUp({ name: 'Fixture owner', workspace: name, email: email(), password: 'test-only-password' });
+  const token = await signUp({
+    name: 'Fixture owner',
+    workspace: name,
+    email: email(),
+    password: 'test-only-password',
+  });
   const result = await sessionActor(token);
   if (!result) throw new Error('Missing test actor');
   return result;
@@ -48,8 +68,12 @@ beforeAll(async () => {
 
 afterAll(async () => {
   try {
-    for (const [actor, name] of [[owner, 'Upload fixture'], [other, 'Other fixture']] as const) {
-      if (actor && await db.workspace.count({ where: { id: actor.workspaceId } })) await deleteWorkspace(actor, name, files);
+    for (const [actor, name] of [
+      [owner, 'Upload fixture'],
+      [other, 'Other fixture'],
+    ] as const) {
+      if (actor && (await db.workspace.count({ where: { id: actor.workspaceId } })))
+        await deleteWorkspace(actor, name, files);
     }
   } finally {
     await db.$disconnect();
@@ -67,8 +91,13 @@ async function place(payload = content) {
 async function staged(actor: Actor, slotId: string, bytes: Buffer, name = 'logo.svg') {
   const issued = await issueUpload(actor, { slotId, bytes: bytes.length, name });
   if (issued.driver !== 'local') throw new Error('Integration suite requires local storage');
-  await receiveLocalUpload(actor, issued.id, issued.signature,
-    new Response(Buffer.from(bytes)).body, files);
+  await receiveLocalUpload(
+    actor,
+    issued.id,
+    issued.signature,
+    new Response(Buffer.from(bytes)).body,
+    files,
+  );
   return issued.id;
 }
 
@@ -82,19 +111,36 @@ describe('file lifecycle', () => {
   it('accepts only eligible slots in the capability request and makes a WebP preview', async () => {
     const { request, link } = await place();
     const [slot] = request.slots;
-    await expect(issueUpload(link, { slotId: otherRequest.slots[0].id, bytes: data.length, name: 'logo.svg' })).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(
+      issueUpload(link, { slotId: otherRequest.slots[0].id, bytes: data.length, name: 'logo.svg' }),
+    ).rejects.toMatchObject({ code: 'NOT_FOUND' });
     const version = await upload(link, slot.id);
     const file = await thumbnail(link, version.id, files);
     expect(file.headers['Content-Type']).toBe('image/webp');
-    expect(Buffer.from(await new Response(file.stream).arrayBuffer()).toString('ascii', 8, 12)).toBe('WEBP');
+    expect(
+      Buffer.from(await new Response(file.stream).arrayBuffer()).toString('ascii', 8, 12),
+    ).toBe('WEBP');
     const original = await originalFile(owner, version.id, files);
-    expect(original.headers).toMatchObject({ 'Content-Type': 'application/octet-stream', 'X-Content-Type-Options': 'nosniff' });
+    expect(original.headers).toMatchObject({
+      'Content-Type': 'application/octet-stream',
+      'X-Content-Type-Options': 'nosniff',
+    });
     expect(original.headers['Content-Disposition']).toMatch(/^attachment/);
     expect(await new Response(original.stream).text()).toBe(data.toString());
     await reviewFile(owner, accept(slot.id, version.id));
-    await expect(issueUpload(link, { slotId: slot.id, bytes: data.length, name: 'logo.svg' })).rejects.toMatchObject({ code: 'SLOT_LOCKED' });
-    await expect(originalFile(link, version.id, files)).rejects.toMatchObject({ code: 'NOT_FOUND' });
-    for (const read of [() => originalFile(other, version.id, files), () => thumbnail(other, version.id, files), () => acceptedZip(other, request.id, files), () => getVersions(other, slot.id), () => reviewFile(other, accept(slot.id, version.id))]) {
+    await expect(
+      issueUpload(link, { slotId: slot.id, bytes: data.length, name: 'logo.svg' }),
+    ).rejects.toMatchObject({ code: 'SLOT_LOCKED' });
+    await expect(originalFile(link, version.id, files)).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    });
+    for (const read of [
+      () => originalFile(other, version.id, files),
+      () => thumbnail(other, version.id, files),
+      () => acceptedZip(other, request.id, files),
+      () => getReviewHistory(other, slot.id),
+      () => reviewFile(other, accept(slot.id, version.id)),
+    ]) {
       await expect(read()).rejects.toMatchObject({ code: 'NOT_FOUND' });
     }
   });
@@ -104,19 +150,35 @@ describe('file lifecycle', () => {
     const [slot] = request.slots;
     const version = await upload(link, slot.id);
     const pending = await staged(link, slot.id, data);
-    const key = (await db.pendingUpload.findUniqueOrThrow({ where: { id: pending } })).quarantineKey;
+    const key = (await db.pendingUpload.findUniqueOrThrow({ where: { id: pending } }))
+      .quarantineKey;
     await revokeLink(owner, request.id);
-    await expect(finalizeUpload(link, pending, files)).rejects.toMatchObject({ code: 'LINK_CLOSED' });
+    await expect(finalizeUpload(link, pending, files)).rejects.toMatchObject({
+      code: 'LINK_CLOSED',
+    });
     expect(await files.get(key)).toBeNull();
     await expect(thumbnail(link, version.id, files)).rejects.toMatchObject({ code: 'LINK_CLOSED' });
   });
 
   it('rejects a renamed PNG and unsafe SVG without leaving files or activity', async () => {
-    const { request, link } = await place({ ...content, slots: [slotInput, { ...slotInput, allowedTypes: ['PDF'] }] });
+    const { request, link } = await place({
+      ...content,
+      slots: [slotInput, { ...slotInput, allowedTypes: ['PDF'] }],
+    });
     const png = await sharp(data).png().toBuffer();
-    for (const [index, payload] of [[0, Buffer.from('<svg><script/></svg>')], [1, png]] as const) {
-      const pending = await staged(link, request.slots[index].id, payload, index ? 'contract.pdf' : 'logo.svg');
-      await expect(finalizeUpload(link, pending, files)).rejects.toMatchObject({ code: 'FILE_TYPE' });
+    for (const [index, payload] of [
+      [0, Buffer.from('<svg><script/></svg>')],
+      [1, png],
+    ] as const) {
+      const pending = await staged(
+        link,
+        request.slots[index].id,
+        payload,
+        index ? 'contract.pdf' : 'logo.svg',
+      );
+      await expect(finalizeUpload(link, pending, files)).rejects.toMatchObject({
+        code: 'FILE_TYPE',
+      });
     }
     expect(await db.fileVersion.count({ where: { slot: { requestId: request.id } } })).toBe(0);
     expect(await db.activity.count({ where: { requestId: request.id, type: 'UPLOADED' } })).toBe(0);
@@ -128,11 +190,29 @@ describe('file lifecycle', () => {
     const [slot] = request.slots;
     const first = await upload(link, slot.id);
     const second = await upload(link, slot.id, svg('#1B2847'));
-    await expect(reviewFile(owner, accept(slot.id, first.id))).rejects.toMatchObject({ code: 'STALE_VERSION', number: 2 });
-    expect((await getRequest(owner, request.id)).slots[0]).toMatchObject({ currentVersionId: second.id, state: 'UPLOADED' });
-    const decisions = await Promise.allSettled(Array.from({ length: 10 }, (_, i) => reviewFile(owner,
-      i % 2 ? accept(slot.id, second.id) : { action: 'requestChanges', slotId: slot.id, versionId: second.id, note: 'Please include the alternate logo.' },
-    )));
+    await expect(reviewFile(owner, accept(slot.id, first.id))).rejects.toMatchObject({
+      code: 'STALE_VERSION',
+      number: 2,
+    });
+    expect((await getRequest(owner, request.id)).slots[0]).toMatchObject({
+      currentVersionId: second.id,
+      state: 'UPLOADED',
+    });
+    const decisions = await Promise.allSettled(
+      Array.from({ length: 10 }, (_, i) =>
+        reviewFile(
+          owner,
+          i % 2
+            ? accept(slot.id, second.id)
+            : {
+                action: 'requestChanges',
+                slotId: slot.id,
+                versionId: second.id,
+                note: 'Please include the alternate logo.',
+              },
+        ),
+      ),
+    );
     expect(decisions.filter((result) => result.status === 'fulfilled')).toHaveLength(1);
   });
 
@@ -140,30 +220,63 @@ describe('file lifecycle', () => {
     const { request, link } = await place();
     const pending = await staged(link, request.slots[0].id, data);
     const failAfterWrite: FileStorage = {
-      get: files.get.bind(files), list: files.list.bind(files), remove: files.remove.bind(files),
+      get: files.get.bind(files),
+      list: files.list.bind(files),
+      remove: files.remove.bind(files),
       put: async (key, body) => {
         await files.put(key, body);
         if (key.endsWith('.webp')) throw new Error('fixture write interruption');
       },
     };
-    await expect(finalizeUpload(link, pending, failAfterWrite)).rejects.toThrow('fixture write interruption');
+    await expect(finalizeUpload(link, pending, failAfterWrite)).rejects.toThrow(
+      'fixture write interruption',
+    );
     expect(await db.fileVersion.count({ where: { id: pending } })).toBe(0);
     expect(await db.pendingUpload.count({ where: { id: pending } })).toBe(0);
-    expect(await Array.fromAsync(files.list(`files/${owner.workspaceId}/${request.id}/`))).toEqual([]);
+    expect(await Array.fromAsync(files.list(`files/${owner.workspaceId}/${request.id}/`))).toEqual(
+      [],
+    );
+  });
+
+  it('preserves the agency note in review history after a replacement', async () => {
+    const { request, link } = await place();
+    const [slot] = request.slots;
+    const first = await upload(link, slot.id);
+    const note = 'Please include the monochrome version.';
+    await reviewFile(owner, {
+      action: 'requestChanges',
+      slotId: slot.id,
+      versionId: first.id,
+      note,
+    });
+    await upload(link, slot.id);
+    expect((await getRequest(link, request.id)).slots[0].changeNote).toBeNull();
+    expect((await getReviewHistory(owner, slot.id)).lastNote).toBe(note);
   });
 
   it('checks the actual quota again at finalize', async () => {
     const { request, link } = await place({
-      ...content, slots: Array.from({ length: 2 }, () => ({ ...slotInput, kind: 'DOCUMENT', allowedTypes: ['PDF'] })),
+      ...content,
+      slots: Array.from({ length: 2 }, () => ({
+        ...slotInput,
+        kind: 'DOCUMENT',
+        allowedTypes: ['PDF'],
+      })),
     });
     const quota = env.WORKSPACE_QUOTA_MB;
     env.WORKSPACE_QUOTA_MB = 1;
     try {
-      const pdf = Buffer.concat([Buffer.from('%PDF-1.7\n'), Buffer.alloc(600 * 1024, 32), Buffer.from('\n%%EOF')]);
+      const pdf = Buffer.concat([
+        Buffer.from('%PDF-1.7\n'),
+        Buffer.alloc(600 * 1024, 32),
+        Buffer.from('\n%%EOF'),
+      ]);
       const first = await staged(link, request.slots[0].id, pdf, 'contract.pdf');
       const second = await staged(link, request.slots[1].id, pdf, 'contract.pdf');
       await finalizeUpload(link, first, files);
-      await expect(finalizeUpload(link, second, files)).rejects.toMatchObject({ code: 'QUOTA_EXCEEDED' });
+      await expect(finalizeUpload(link, second, files)).rejects.toMatchObject({
+        code: 'QUOTA_EXCEEDED',
+      });
     } finally {
       env.WORKSPACE_QUOTA_MB = quota;
     }
@@ -176,7 +289,10 @@ describe('file lifecycle', () => {
       if (index < 2) await reviewFile(owner, accept(slot.id, version.id));
     }
     const file = await acceptedZip(owner, request.id, files);
-    const zip = await fromBufferPromise(Buffer.from(await new Response(file.stream).arrayBuffer()), { lazyEntries: true });
+    const zip = await fromBufferPromise(
+      Buffer.from(await new Response(file.stream).arrayBuffer()),
+      { lazyEntries: true },
+    );
     const names = [];
     for await (const entry of zip.eachEntry()) names.push(entry.fileName);
     expect(names).toEqual(['cafe-lumen/primary-logo.svg', 'cafe-lumen/primary-logo-2.svg']);
@@ -191,17 +307,28 @@ describe('file lifecycle', () => {
     const age = new Date(Date.now() - 2 * 3_600_000);
     await utimes(join(root, stale), age, age);
     const now = new Date();
-    await changeRequestStatus(owner, request.id, 'CLOSED', new Date(now.getTime() - (env.RETENTION_DAYS + 1) * dayMs));
+    await changeRequestStatus(
+      owner,
+      request.id,
+      'CLOSED',
+      new Date(now.getTime() - (env.RETENTION_DAYS + 1) * dayMs),
+    );
     await createLink(other, otherRequest.id, 7, new Date(now.getTime() - 8 * dayMs));
     const sweepTime = new Date(now.getTime() + 8 * dayMs);
     await sweep(env.CRON_SECRET, files, sweepTime);
     await sweep(env.CRON_SECRET, files, sweepTime);
     expect(await files.get(stale)).toBeNull();
-    await expect(originalFile(owner, oldVersion.id, files)).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    await expect(originalFile(owner, oldVersion.id, files)).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    });
     const preserved = await originalFile(other, otherVersion.id, files);
     await preserved.stream.cancel();
-    expect(await db.activity.count({ where: { requestId: request.id, type: 'REQUEST_CLOSED' } })).toBe(1);
-    expect(await db.activity.count({ where: { requestId: otherRequest.id, type: 'LINK_EXPIRED' } })).toBe(1);
+    expect(
+      await db.activity.count({ where: { requestId: request.id, type: 'REQUEST_CLOSED' } }),
+    ).toBe(1);
+    expect(
+      await db.activity.count({ where: { requestId: otherRequest.id, type: 'LINK_EXPIRED' } }),
+    ).toBe(1);
   });
 
   it('deletes every workspace row and storage object without affecting the other owner', async () => {

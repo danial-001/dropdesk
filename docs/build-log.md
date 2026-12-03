@@ -40,3 +40,12 @@
 - Problems — Postgres required workspace purge to clear slot pointers and delete activity and version rows before the cascade deletes links. The purge uses the existing transaction-local setting and leaves all constraints active.
 - Runtime dependencies — @vercel/blob uses private Blob. saxes parses SVG and Office manifests. yauzl reads ZIP metadata and one bounded Office manifest. yazl streams accepted files using lazy reads.
 - Commit — feat: validate private uploads and pin file review
+
+## Phase 5 — Agency and client UI — 2026-12-03
+
+- Done — Agency sign-up and all workspace screens, request and brand kit editor, link lifecycle controls, branded client file picker with bulk assignment, per-file progress and retry, review with version history and keyboard shortcuts, file downloads and activity. Proxy adds request IDs, a CSP nonce and capability-path cache, indexing and referrer rules.
+- Tests — Lint, TypeScript, production build, 38 unit tests and 33 Postgres tests passed. The private Blob contract remained skipped. Scripted Chromium visual QA produced 76 images across 1440, 1024, 768, 390 and 360 px, with zero horizontal overflow after the fix. The fixture account was deleted at the end of the completed run.
+- Visual comparison — Opened the 1440 px agency and client screenshots, the 1024 px review sheet, the 360 px agency and client layouts and the mobile rejection state. The navy rail, cream summary, lime selection and green client banner follow the identity board. Archive and PDF slots show type icons, consistent with the product scope. A returned slot shows its note and history until the replacement arrives.
+- Problems — The visually hidden file picker inherited the global file input width and expanded the 390 px client viewport. Scoped its dimensions and position, then captured all requested widths. Disabled Next request logging so capability URLs stay out of application logs. The local adapter no longer makes the production build trace the workspace.
+- Runtime dependencies — lucide-react supplies outline icons. Radix supplies menu, dialog, tab, toggle, tooltip and toast primitives.
+- Commit — feat: build the agency workspace and client upload portal

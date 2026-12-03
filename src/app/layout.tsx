@@ -3,6 +3,8 @@ import { Bricolage_Grotesque, Figtree, JetBrains_Mono } from 'next/font/google';
 import { env } from '@/lib/env';
 import './globals.css';
 
+export const dynamic = 'force-dynamic';
+
 const display = Bricolage_Grotesque({ subsets: ['latin'], variable: '--font-display' });
 const body = Figtree({ subsets: ['latin'], variable: '--font-body' });
 const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono-ui' });

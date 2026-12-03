@@ -12,7 +12,7 @@ export class LocalStorage implements FileStorage {
   private readonly root: string;
 
   constructor(root = '.data/storage') {
-    this.root = resolve(root);
+    this.root = resolve(/*turbopackIgnore: true*/ root);
   }
 
   private path(key: string) {

@@ -28,9 +28,11 @@
     "postinstall": "prisma generate"
   },
   "dependencies": {
+    "@node-rs/argon2": "^2.2.2",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "dotenv": "^18.0.10",
+    "jose": "^5.10.0",
     "next": "16.5.0",
     "pg": "^8.23.1",
     "react": "19.3.1",

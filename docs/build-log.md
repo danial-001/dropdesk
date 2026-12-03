@@ -23,3 +23,11 @@
 - Decisions/assumptions — SQL also checks the slot size on templates and requires exactly one authorizing actor per pending upload. Integration tests target a separate _test database and remove only their own fixture rows.
 - Versions verified — Prisma CLI, client and pg adapter 7.10.1. Real Prisma ORM and raw-query failures verified SQLSTATE 23514, 23505, P0001 and 23503 through the adapter cause.
 - Commit — feat: enforce DropDesk data invariants in PostgreSQL
+
+## Phase 3 — Auth, tenancy and links — 2026-12-03
+
+- Done — Owner sign-up and workspace creation, Argon2id sign-in with transactional throttling, pinned JWT verification, tenant policy table, scoped request and template services, and share-link create, copy, extend, revoke and resolution.
+- Tests — Lint and TypeScript passed. 18 unit tests and 23 real Postgres tests passed. Another workspace's resources return NOT_FOUND for request and share-link operations. File and download boundaries are added in Phase 4.
+- Problems — Prisma's nested Slot create needed an explicit UUID with the composite version relationships. Argon2id uses the installed library's default because its ambient const enum cannot be used with isolated modules.
+- Runtime dependencies — @node-rs/argon2 provides native Argon2id password hashing. jose signs and verifies algorithm-, issuer- and audience-pinned JWTs.
+- Commit — feat: scope agency access and client share links

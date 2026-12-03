@@ -292,13 +292,15 @@ select { padding-right: 2rem; }
 .slot-missing .slot-preview { background: transparent; color: #737887; }
 .slot-needs_changes .slot-preview { background: #f6eaf0; }
 .slot-copy { display: grid; align-content: start; gap: .08rem; min-width: 0; }
-.slot-copy strong { color: var(--ink); line-height: 1.19; font-size: .91rem; overflow-wrap: anywhere; }
+.slot-title { cursor: pointer; border: 0; background: none; padding: 0; text-align: left; font-weight: 740; color: var(--ink); line-height: 1.19; font-size: .91rem; overflow-wrap: anywhere; }
 .slot-copy small { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .78rem; }
 .slot-state { display: inline-flex; align-items: center; gap: .28rem; font-size: .79rem; line-height: 1.18; font-weight: 740; color: var(--muted); }
 .state-accepted { color: var(--accepted); }
 .state-uploaded { color: var(--uploaded); }
 .state-needs_changes { color: var(--changes); }
-.slot-menu { position: absolute; right: .32rem; top: .32rem; width: 33px; height: 29px; background: var(--paper); border: 1px solid var(--border); }
+.slot-title::after { content: ""; position: absolute; inset: 0; border-radius: 9px; }
+.slot-title:focus-visible::after { outline: 2px solid var(--navy-700); outline-offset: 2px; }
+.slot-menu { position: absolute; z-index: 1; right: .32rem; top: .32rem; width: 33px; height: 29px; background: var(--paper); border: 1px solid var(--border); }
 .view-list .slot-open { grid-template-columns: 58px minmax(0, 1fr) 119px 42px; grid-template-rows: minmax(45px, auto); align-items: center; padding: .48rem .65rem; gap: .65rem; }
 .view-list .slot-preview { width: 58px; height: 45px; }
 .view-list .slot-preview svg { width: 25px; height: 25px; }

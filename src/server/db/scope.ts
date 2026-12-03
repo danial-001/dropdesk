@@ -12,3 +12,11 @@ export async function lockWorkspace(tx: Prisma.TransactionClient, workspaceId: s
   `;
   if (!locked.length) throw new DomainError('NOT_FOUND');
 }
+export function liveRequestScope(actor: Actor): Prisma.RequestWhereInput {
+  const scope = requestScope(actor);
+  if (actor.kind === 'member') return scope;
+  return {
+    ...scope, status: 'OPEN',
+    links: { some: { id: actor.linkId, revokedAt: null, expiresAt: { gt: new Date() } } },
+  };
+}

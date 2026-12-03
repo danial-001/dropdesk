@@ -48,14 +48,14 @@ try {
   for (const slot of ['Primary logo', 'Colour guide', 'Logo variant', 'Icon set']) {
     await openReview(account, slot);
     await account.getByRole('button', { name: 'Accept file', exact: true }).click();
-    await expect(account.getByRole('button', { name: `Review ${slot}` }).getByText('Accepted')).toBeVisible();
+    await expect(account.locator(".slot-card").filter({ has: account.getByRole('button', { name: `Review ${slot}` }) }).getByText('Accepted')).toBeVisible();
     await account.getByRole('button', { name: 'Close review' }).click();
   }
   await openReview(account, 'Brand guide');
   await account.getByRole('button', { name: 'Request changes', exact: true }).click();
   await account.getByLabel('What should change?').fill('Please include the monochrome logo.');
   await account.getByRole('button', { name: 'Send change request' }).click();
-  await expect(account.getByRole('button', { name: 'Review Brand guide' }).getByText('Needs changes')).toBeVisible();
+  await expect(account.locator(".slot-card").filter({ has: account.getByRole('button', { name: 'Review Brand guide' }) }).getByText('Needs changes')).toBeVisible();
   await portal.reload();
   await expect(portal.getByText('Please include the monochrome logo.')).toBeVisible();
 

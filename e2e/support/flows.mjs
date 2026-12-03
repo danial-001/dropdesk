@@ -2,7 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { expect as playwrightExpect } from '@playwright/test';
 
-const expect = playwrightExpect.configure({ timeout: 30_000 });
+const actionTimeout = process.platform === "win32" ? 60_000 : 30_000;
+const expect = playwrightExpect.configure({ timeout: actionTimeout });
 
 export const fixture = (name) => fileURLToPath(new URL(`../fixtures/cafe-lumen/${name}`, import.meta.url));
 
@@ -16,7 +17,7 @@ export async function signUp(page, options = {}) {
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill('dropdesk-test-account-password');
   await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByRole('heading', { name: 'Overview', exact: true })).toBeVisible();
+  await page.waitForURL((url) => url.pathname === '/overview', { timeout: actionTimeout });
   return { name, workspace, email };
 }
 
@@ -37,7 +38,7 @@ export async function shareRequest(page) {
   await page.getByRole('button', { name: 'Share request' }).click();
   await page.getByRole('button', { name: 'Create private link' }).click();
   const link = page.getByRole('textbox', { name: 'Private link' });
-  await expect(link).toBeVisible();
+  await link.waitFor({ state: 'visible', timeout: actionTimeout });
   const url = await link.inputValue();
   await page.getByRole('button', { name: 'Close share dialog' }).click();
   return url;
@@ -49,6 +50,7 @@ export async function uploadOne(page, slot, file) {
   await input.setInputFiles(fixture(file));
   await expect(row.getByText('Upload complete')).toBeVisible();
   await expect(row.getByText('Uploaded', { exact: true })).toBeVisible();
+  await expect(row.getByText(file, { exact: true })).toBeVisible();
 }
 
 export async function openReview(page, slot) {
@@ -57,8 +59,11 @@ export async function openReview(page, slot) {
 }
 
 export async function removeWorkspace(page, name = 'Lumen Studio') {
+  if (!(await page.context().cookies()).some(({ name }) => name === 'dropdesk_token')) return;
   await page.goto('/settings');
-  await page.getByRole('textbox', { name: /to confirm/ }).fill(name);
+  const confirmation = page.getByRole('textbox', { name: /to confirm/ });
+  await expect(confirmation).toBeVisible({ timeout: 12_000 });
+  await confirmation.fill(name);
   await page.getByRole('button', { name: 'Delete workspace', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Sign in', exact: true })).toBeVisible();
 }

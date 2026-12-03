@@ -14,7 +14,7 @@ export default async function BrandKits() {
         <span className="stat-icon"><Layers size={22}/></span><h2>{template.name}</h2><p>{template.description}</p>
         <ul>{template.slots.slice(0, 4).map((slot, index) => <li key={index}>{slot.label}</li>)}</ul>
         <p className="muted">{template.slots.length} file slots</p>
-        <Link className="button secondary" href={`/requests/new?template=${template.id}`} aria-label={`Use ${template.name}`}>Use this kit</Link>
+        <Link className="button secondary" href={`/requests/new?template=${template.id}`} aria-label={`Use this kit: ${template.name}`}>Use this kit</Link>
       </article>
     )}</div>
     {!templates.length && <p className="empty-inline">Save a request’s slots as a brand kit to see it here.</p>}

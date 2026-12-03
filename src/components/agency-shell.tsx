@@ -83,7 +83,7 @@ export function AgencyShell({ workspace, unread, children }: { workspace: Worksp
           <Search size={17} aria-hidden="true"/>
           <input id="header-search" name="q" placeholder="Search files…" maxLength={120}/>
         </form>
-        <Link href="/settings" className="avatar top-avatar" aria-label="Workspace settings">{initials}</Link>
+        <Link href="/settings" className="avatar top-avatar" aria-label={initials + " workspace settings"}>{initials}</Link>
         <Link href="/activity" className="icon-button notification" aria-label={unread ? `Activity, ${unread} unread` : 'Activity'}><Bell size={22}/>{unread > 0 && <span aria-hidden="true"/>}</Link>
       </header>
       <main id="main-content" className="agency-main" tabIndex={-1}>{children}</main>

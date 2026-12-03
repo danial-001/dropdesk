@@ -83,15 +83,17 @@ export function RequestDetail({ request, slots, versions, review, url, expiry, t
         <Tabs.Content value={filter} tabIndex={0}>
           {shown.length ? <ul className={`slot-collection view-${view}`}>{shown.map((slot) => <li key={slot.id}
             className={`slot-card slot-${slot.state.toLowerCase()} ${slot.id === active?.id ? 'slot-selected' : ''}`}>
-            <button className="slot-open" onClick={() => select(slot.id)} aria-label={`Review ${slot.label}`} aria-current={slot.id === active?.id ? 'true' : undefined}>
+            <div className="slot-open">
               <span className="slot-preview">{slot.current?.thumbnail
                 ? <Image src={`/api/thumbs/${slot.current.id}`} width={360} height={230} alt="" unoptimized/>
                 : <KindIcon kind={slot.kind} size={43}/>}</span>
-              <span className="slot-copy"><strong>{slot.label}</strong>
-                <small title={slot.current?.originalName}>{slot.current?.originalName ?? slot.hint}</small>
+              <span className="slot-copy"><button className="slot-title" type="button" onClick={() => select(slot.id)}
+                aria-label={`Review ${slot.label}`} aria-describedby={`slot-details-${slot.id} slot-status-${slot.id}`}
+                aria-current={slot.id === active?.id ? 'true' : undefined}>{slot.label}</button>
+                <small id={`slot-details-${slot.id}`} title={slot.current?.originalName}>{slot.current?.originalName ?? slot.hint}</small>
               </span>
-              <State state={slot.state}/>
-            </button>
+              <span id={`slot-status-${slot.id}`}><State state={slot.state}/></span>
+            </div>
             <Menu.Root>
               <Menu.Trigger className="icon-button slot-menu" aria-label={`Options for ${slot.label}`}><MoreHorizontal size={17}/></Menu.Trigger>
               <Menu.Portal><Menu.Content className="menu" align="end" sideOffset={4}>

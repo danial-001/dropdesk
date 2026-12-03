@@ -13,22 +13,26 @@ import { bucketKey, rateBucket } from './rate';
 export async function resolve(token: string, ip: string, now = new Date()): Promise<LinkActor> {
   const key = bucketKey('link', ip);
   const parsed = tokenInput.safeParse(token);
-  const result = await db.$transaction(async (tx) => {
-    const bucket = await rateBucket(tx, key, now, 10 * 60_000);
-    if (bucket.count >= 30) return { error: 'THROTTLED' } as const;
-    const hash = parsed.success ? hashLinkToken(parsed.data) : '';
-    const link = hash ? await tx.shareLink.findUnique({
-      where: { tokenHash: hash },
-      select: { id: true, requestId: true, tokenHash: true, expiresAt: true, revokedAt: true, request: { select: { workspaceId: true, status: true } } },
-    }) : null;
-    if (!link || !matchesTokenHash(link.tokenHash, hash) || !isLinkOpen(link, now) || link.request.status !== 'OPEN') {
-      await bucket.addFailure();
-      return { error: 'LINK_CLOSED' } as const;
-    }
-    return { actor: { kind: 'link', linkId: link.id, requestId: link.requestId, workspaceId: link.request.workspaceId } } as const;
+  const window = 10 * 60_000;
+  const existing = await db.rateBucket.findUnique({ where: { key }, select: { count: true, windowStart: true } });
+  if (existing && existing.count >= 30 && now.getTime() - existing.windowStart.getTime() < window) {
+    throw new DomainError('THROTTLED');
+  }
+  const hash = parsed.success ? hashLinkToken(parsed.data) : '';
+  const link = hash ? await db.shareLink.findUnique({
+    where: { tokenHash: hash },
+    select: { id: true, requestId: true, tokenHash: true, expiresAt: true, revokedAt: true, request: { select: { workspaceId: true, status: true } } },
+  }) : null;
+  if (link && matchesTokenHash(link.tokenHash, hash) && isLinkOpen(link, now) && link.request.status === 'OPEN') {
+    return { kind: 'link', linkId: link.id, requestId: link.requestId, workspaceId: link.request.workspaceId };
+  }
+  const throttled = await db.$transaction(async (tx) => {
+    const bucket = await rateBucket(tx, key, now, window);
+    if (bucket.count >= 30) return true;
+    await bucket.addFailure();
+    return false;
   });
-  if (result.error) throw new DomainError(result.error);
-  return result.actor;
+  throw new DomainError(throttled ? 'THROTTLED' : 'LINK_CLOSED');
 }
 
 export async function assertFreshLink(tx: Prisma.TransactionClient, actor: LinkActor, now = new Date()) {

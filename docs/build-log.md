@@ -49,3 +49,12 @@
 - Problems — The visually hidden file picker inherited the global file input width and expanded the 390 px client viewport. Scoped its dimensions and position, then captured all requested widths. Disabled Next request logging so capability URLs stay out of application logs. The local adapter no longer makes the production build trace the workspace.
 - Runtime dependencies — lucide-react supplies outline icons. Radix supplies menu, dialog, tab, toggle, tooltip and toast primitives.
 - Commit — feat: build the agency workspace and client upload portal
+
+## Phase 6 — Browser suites and CI — 2026-12-03
+
+- Done — Playwright journeys against the production build on port 3100, Chromium and WebKit locally with two workers, Firefox added in CI, and a separate hosted smoke suite. The GitHub Actions check and browser jobs use Postgres 17 and apply migrations to disposable databases.
+- Tests — Lint, typecheck, production build, 38 unit tests and 33 Postgres tests passed. All 12 local browser/project combinations passed across the full run and targeted reruns. The final page-wide axe rerun passed in both Chromium and WebKit with zero serious or critical findings.
+- Problems — Limited free memory on Windows stretched browser actions and Postgres connection waits. Reduced Next's Windows build workers from 11 to two, reused the process pool, removed read-only transactions on request and thumbnail reads and stopped locking the throttle bucket on successful link lookups. Playwright keeps two workers and uses more time for Windows operations. Authenticated request loading moved below the overview route so a foreign request can return an HTTP 404 before streaming.
+- Accessibility — The wordmark now has an image role. The avatar and brand kit links include their visible labels in their names. The file title is the review button and the file metadata and status describe it.
+- Decisions/assumptions — The hosted build ignores the test clock headers. The production-build expiry test backdates its own fixture link in local Postgres. Browser traces, video and generic failure page snapshots are disabled to avoid recording tokens or form inputs.
+- Commit — test: cover production browser journeys and wire CI

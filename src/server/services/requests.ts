@@ -5,10 +5,10 @@ import { assertOpenLimit } from '@/domain/limits';
 import { idInput, parse, requestInput } from '@/domain/validation';
 import { env } from '@/lib/env';
 import { db } from '@/server/db/client';
-import { lockWorkspace, requestScope } from '@/server/db/scope';
+import { liveRequestScope, lockWorkspace } from '@/server/db/scope';
 import { assertCan, memberOnly, type Actor } from '@/server/policies';
 import { z } from 'zod';
-import { assertFreshLink, revokeActiveLinks } from './links';
+import { revokeActiveLinks } from './links';
 
 const summary = {
   id: true, title: true, clientName: true, contactName: true, message: true, brandColor: true,
@@ -48,14 +48,11 @@ export async function listRequests(actor: Actor, input: unknown = {}) {
 export async function getRequest(actor: Actor, inputId: unknown) {
   const requestId = parse(idInput, inputId);
   assertCan(actor, 'request:read', { workspaceId: actor.workspaceId, requestId });
-  const request = await db.$transaction(async (tx) => {
-    if (actor.kind === 'link') await assertFreshLink(tx, actor);
-    return tx.request.findFirst({
-      where: { AND: [requestScope(actor), { id: requestId }] },
-      select: { ...summary, slots },
-    });
+  const request = await db.request.findFirst({
+    where: { AND: [liveRequestScope(actor), { id: requestId }] },
+    select: { ...summary, slots },
   });
-  if (!request) throw new DomainError('NOT_FOUND');
+  if (!request) throw new DomainError(actor.kind === 'link' ? 'LINK_CLOSED' : 'NOT_FOUND');
   return request;
 }
 

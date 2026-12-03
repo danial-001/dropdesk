@@ -3,7 +3,7 @@ import { DomainError } from '@/domain/errors';
 import { kinds, slotStates } from '@/domain/slots';
 import { idInput, parse } from '@/domain/validation';
 import { db } from '@/server/db/client';
-import { requestScope } from '@/server/db/scope';
+import { liveRequestScope } from '@/server/db/scope';
 import { attachment, cleanFileName, slug, uniqueName } from '@/server/files/names';
 import { streamZip } from '@/server/files/zip';
 import { assertCan, type Actor } from '@/server/policies';
@@ -64,12 +64,10 @@ export async function originalFile(actor: Actor, inputId: unknown, files: FileSt
 export async function thumbnail(actor: Actor, inputId: unknown, files: FileStorage = storage) {
   const id = parse(idInput, inputId);
   assertCan(actor, 'preview:read', { workspaceId: actor.workspaceId, requestId: actor.kind === 'link' ? actor.requestId : undefined });
-  const version = await db.$transaction(async (tx) => {
-    if (actor.kind === 'link') await assertFreshLink(tx, actor);
-    return tx.fileVersion.findFirst({
-      where: { id, slot: { request: requestScope(actor), ...(actor.kind === 'link' ? { currentVersionId: id } : {}) } },
-      select: { thumbnailKey: true },
-    });
+  if (actor.kind === 'link') await assertFreshLink(db, actor);
+  const version = await db.fileVersion.findFirst({
+    where: { id, slot: { request: liveRequestScope(actor), ...(actor.kind === 'link' ? { currentVersionId: id } : {}) } },
+    select: { thumbnailKey: true },
   });
   if (!version?.thumbnailKey) throw new DomainError('NOT_FOUND');
   const stored = await files.get(version.thumbnailKey);

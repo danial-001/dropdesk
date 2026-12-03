@@ -7,13 +7,11 @@ export function bucketKey(scope: 'login' | 'link', ...keys: string[]) {
 }
 
 export async function rateBucket(tx: Prisma.TransactionClient, key: string, now: Date, windowMs: number) {
-  await tx.$executeRaw`
+  const [row] = await tx.$queryRaw<{ windowStart: Date; count: number }[]>`
     INSERT INTO "RateBucket" (key, "windowStart", count)
     VALUES (${key}, ${now}, 0)
-    ON CONFLICT (key) DO NOTHING
-  `;
-  const [row] = await tx.$queryRaw<{ windowStart: Date; count: number }[]>`
-    SELECT "windowStart", count FROM "RateBucket" WHERE key = ${key} FOR UPDATE
+    ON CONFLICT (key) DO UPDATE SET key = excluded.key
+    RETURNING "windowStart", count
   `;
   const active = now.getTime() - row.windowStart.getTime() < windowMs;
   return {

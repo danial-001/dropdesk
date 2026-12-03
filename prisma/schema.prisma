@@ -86,6 +86,7 @@ model Workspace {
   id           String         @id @default(uuid()) @db.Uuid
   name         String
   logoKey      String?
+  logoBytes    Int @default(0)
   createdAt    DateTime       @default(now()) @db.Timestamptz(3)
   memberships  Membership[]
   templates    Template[]
@@ -141,6 +142,7 @@ model Request {
   message       String
   brandColor    String
   clientLogoKey String?
+  clientLogoBytes Int @default(0)
   dueAt         DateTime?     @db.Date
   status        RequestStatus @default(OPEN)
   closedAt      DateTime?     @db.Timestamptz(3)
@@ -210,6 +212,7 @@ model FileVersion {
   number       Int
   storageKey   String       @unique
   thumbnailKey String?
+  thumbnailBytes Int @default(0)
   originalName String
   cleanName    String
   detectedType FileType
@@ -282,4 +285,9 @@ model RateBucket {
   key         String   @id
   windowStart DateTime @db.Timestamptz(3)
   count       Int
+}
+
+model StorageDelete {
+  key String @id
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
 }

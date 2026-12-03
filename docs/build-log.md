@@ -31,3 +31,12 @@
 - Problems — Prisma's nested Slot create needed an explicit UUID with the composite version relationships. Argon2id uses the installed library's default because its ambient const enum cannot be used with isolated modules.
 - Runtime dependencies — @node-rs/argon2 provides native Argon2id password hashing. jose signs and verifies algorithm-, issuer- and audience-pinned JWTs.
 - Commit — feat: scope agency access and client share links
+
+## Phase 4 — Private storage, uploads and review — 2026-12-03
+
+- Done — Real disk storage and private Blob adapter, scoped quarantine tickets, byte inspection, raster previews, transactional finalize and review, authorized file and ZIP streams, activity, quota accounting, workspace purge and retention. The fixture script generates fictitious Café Lumen logos, images, archives and PDFs.
+- Tests — Lint and TypeScript passed. 38 unit tests and 33 integration tests passed. The private Blob contract was skipped because no Blob token was configured. Prisma reports an empty schema diff after applying the accounting migration.
+- Decisions/assumptions — Originals, thumbnails and logo rasters count toward quota. Workspace deletion schedules storage keys in the same database transaction. The synchronous cleanup drains those keys, and the daily sweep retries failed storage deletions. A private Blob token issued just before a revoke can still write its one quarantine object until its own expiry. Finalize rechecks the link under the same workspace lock as revoke and refuses to count the upload.
+- Problems — Postgres required workspace purge to clear slot pointers and delete activity and version rows before the cascade deletes links. The purge uses the existing transaction-local setting and leaves all constraints active.
+- Runtime dependencies — @vercel/blob uses private Blob. saxes parses SVG and Office manifests. yauzl reads ZIP metadata and one bounded Office manifest. yazl streams accepted files using lazy reads.
+- Commit — feat: validate private uploads and pin file review

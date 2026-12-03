@@ -1,0 +1,9 @@
+.next
+.data
+src/generated
+brand
+docs/qa/screens
+docs/launch
+AGENTS.md
+CODEX_PROMPT.md
+package-lock.json

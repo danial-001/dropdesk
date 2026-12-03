@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DropDesk — Brand guidelines v1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=block" rel="stylesheet">
+<style>
+  :root{
+    --espresso:#1F1A17; --ink2:#4A423C; --muted:#857A70;
+    --tangerine:#E8590C; --tangerine-soft:#FDE7D8;
+    --stone:#F4F1EC; --stone2:#E7E1D8; --paper:#FFFFFF;
+    --missing:#A89E93; --uploaded:#C98A0B; --accepted:#2F7D5B; --changes:#B42357;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{width:1920px;background:var(--stone);color:var(--espresso);font:500 17px/1.5 Figtree,sans-serif;padding:72px 80px 80px}
+  h1,h2,h3,.disp{font-family:"Bricolage Grotesque",sans-serif;letter-spacing:-0.025em}
+  .label{font:700 13px/1 Figtree;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:18px;display:flex;gap:12px;align-items:center}
+  .label b{color:var(--tangerine)}
+  .card{background:var(--paper);border-radius:24px;padding:40px;border:1px solid var(--stone2)}
+  .row{display:grid;gap:28px;margin-top:28px}
+  .mono{font-family:"JetBrains Mono",monospace}
+
+  /* header */
+  header{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:40px;border-bottom:2px solid var(--espresso)}
+  .lockup{display:flex;align-items:center;gap:26px}
+  .wm{font:800 104px/0.9 "Bricolage Grotesque";letter-spacing:-0.045em}
+  .wm i{font-style:normal;color:var(--tangerine)}
+  header .meta{text-align:right;color:var(--ink2);font-size:18px}
+  header .meta .disp{font-size:30px;font-weight:700;color:var(--espresso);margin-bottom:6px}
+  .tag{margin-top:28px;display:flex;justify-content:space-between;align-items:center}
+  .tag p{font:700 44px/1.1 "Bricolage Grotesque";letter-spacing:-0.03em;max-width:1350px}
+  .tag p span{color:var(--tangerine)}
+  .pill{display:inline-flex;gap:10px;align-items:center;background:var(--espresso);color:var(--stone);padding:12px 20px;border-radius:999px;font-weight:600;font-size:16px}
+
+  /* logo */
+  .logo-row{grid-template-columns:1.15fr 1fr}
+  .construct{display:grid;grid-template-columns:330px 1fr;gap:40px;align-items:center}
+  .grid-bg{width:330px;height:330px;border-radius:20px;background:
+    linear-gradient(var(--stone2) 1px,transparent 1px) 0 0/41.25px 41.25px,
+    linear-gradient(90deg,var(--stone2) 1px,transparent 1px) 0 0/41.25px 41.25px,var(--stone);
+    display:grid;place-items:center;border:1px solid var(--stone2)}
+  .construct ol{list-style:none;display:grid;gap:18px}
+  .construct li{display:grid;grid-template-columns:38px 1fr;gap:14px}
+  .construct li span{width:38px;height:38px;border-radius:50%;background:var(--tangerine-soft);color:var(--tangerine);display:grid;place-items:center;font-weight:700}
+  .construct li b{display:block;font-size:19px}
+  .construct li em{font-style:normal;color:var(--ink2);font-size:16px}
+  .variants{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .v{border-radius:18px;height:228px;display:flex;align-items:center;justify-content:center;gap:14px;position:relative}
+  .v small{position:absolute;left:16px;bottom:12px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;opacity:.65}
+  .v .w{font:800 40px/1 "Bricolage Grotesque";letter-spacing:-0.045em}
+  .icons{display:flex;align-items:flex-end;gap:18px}
+
+  /* colour */
+  .color-row{grid-template-columns:1.55fr 1fr}
+  .swatches{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:16px;height:300px}
+  .sw{border-radius:18px;padding:22px;display:flex;flex-direction:column;justify-content:flex-end;border:1px solid var(--stone2)}
+  .sw .n{font:700 24px/1.1 "Bricolage Grotesque";letter-spacing:-0.02em}
+  .sw .h{font:500 14px/1.6 "JetBrains Mono";opacity:.8;margin-top:6px}
+  .sw .u{font-size:14px;margin-top:10px;opacity:.85}
+  .ratio{display:flex;height:22px;border-radius:999px;overflow:hidden;margin-top:22px;border:1px solid var(--stone2)}
+  .states{display:grid;gap:14px}
+  .st{display:grid;grid-template-columns:54px 1fr auto;gap:16px;align-items:center;padding:14px 18px;border-radius:16px;background:var(--stone)}
+  .dot{width:54px;height:54px;border-radius:14px;display:grid;place-items:center}
+  .st b{font-size:18px;display:block}
+  .st em{font-style:normal;font-size:14px;color:var(--ink2)}
+  .st code{font:500 13px "JetBrains Mono";color:var(--ink2)}
+
+  /* type */
+  .type-row{grid-template-columns:1.3fr 1fr 0.8fr}
+  .big{font:800 150px/0.9 "Bricolage Grotesque";letter-spacing:-0.05em}
+  .scale > div:not(.label){display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--stone2);padding:12px 0}
+  .scale > div:last-child{border:0}
+  .scale small{font:500 13px "JetBrains Mono";color:var(--muted)}
+
+  /* components */
+  .comp-row{grid-template-columns:1.25fr 1fr}
+  .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .slot{border-radius:18px;padding:16px;background:var(--paper);border:1.5px solid var(--stone2);display:flex;flex-direction:column;gap:12px;min-height:250px}
+  .slot.missing{border:2px dashed var(--missing);background:var(--stone)}
+  .thumb{height:118px;border-radius:12px;display:grid;place-items:center}
+  .slot .t{font-weight:700;font-size:16px;line-height:1.2}
+  .slot .s{font-size:13px;color:var(--ink2)}
+  .badge{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;padding:5px 11px;border-radius:999px;align-self:flex-start}
+  .badge::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+  .ctrls{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:26px}
+  .btn{font:700 16px Figtree;padding:14px 22px;border-radius:14px;border:0;display:inline-flex;gap:10px;align-items:center}
+  .linkchip{display:flex;align-items:center;gap:14px;background:var(--espresso);color:var(--stone);border-radius:16px;padding:14px 18px;margin-top:20px}
+  .linkchip .mono{font-size:15px}
+  .linkchip .exp{margin-left:auto;background:rgba(255,255,255,.12);padding:6px 12px;border-radius:999px;font-size:14px;font-weight:600}
+  .progress{margin-top:22px}
+  .bar{display:flex;height:14px;border-radius:999px;overflow:hidden;background:var(--stone2);gap:3px}
+  .kbd{font:500 13px "JetBrains Mono";border:1px solid var(--stone2);border-bottom-width:3px;border-radius:8px;padding:3px 8px;background:var(--paper)}
+
+  /* previews */
+  .prev-row{grid-template-columns:1.35fr 1fr}
+  .frame{border-radius:22px;overflow:hidden;border:1px solid var(--stone2);background:var(--stone);box-shadow:0 30px 60px -30px rgba(31,26,23,.35)}
+  .chrome{height:40px;background:var(--stone2);display:flex;align-items:center;gap:8px;padding:0 16px}
+  .chrome i{width:11px;height:11px;border-radius:50%;background:#cfc6ba}
+  .chrome span{margin-left:14px;font:500 13px "JetBrains Mono";color:var(--ink2);background:var(--stone);padding:4px 14px;border-radius:8px}
+  .app{display:grid;grid-template-columns:210px 1fr;height:560px}
+  .side{background:var(--espresso);color:var(--stone);padding:22px 18px;display:flex;flex-direction:column;gap:6px}
+  .side .it{padding:10px 12px;border-radius:10px;font-weight:600;font-size:15px;color:#cbbfb3;display:flex;justify-content:space-between}
+  .side .it.on{background:rgba(255,255,255,.08);color:#fff}
+  .side .it b{background:var(--tangerine);color:#fff;border-radius:999px;font-size:12px;padding:1px 8px}
+  .main{padding:26px 30px}
+  .mslots{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}
+  .ms{border-radius:14px;background:var(--paper);border:1.5px solid var(--stone2);padding:10px;height:150px;display:flex;flex-direction:column;gap:8px}
+  .ms.missing{border:2px dashed var(--missing);background:transparent}
+  .ms .th{flex:1;border-radius:9px}
+  .ms p{font-size:13px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+  .ms p i{width:9px;height:9px;border-radius:50%}
+  .client{height:600px;background:#F3F7F6;padding:0}
+  .chead{background:#0F5E5A;color:#fff;padding:26px 30px}
+  .cbody{padding:22px 30px;display:grid;gap:12px}
+  .drop{border:2px dashed #8DB5B1;border-radius:14px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;background:#fff}
+  .drop b{font-size:15px}
+  .drop small{display:block;color:#5d6f6d;font-size:13px}
+
+  /* principles */
+  .pr-row{grid-template-columns:repeat(4,1fr)}
+  .pr .num{font:800 64px/1 "Bricolage Grotesque";color:var(--tangerine);letter-spacing:-0.04em}
+  .pr h3{font-size:26px;margin:14px 0 8px}
+  .pr p{color:var(--ink2);font-size:16px}
+  .dd-row{grid-template-columns:1fr 1fr 1.2fr}
+  .dd ul{list-style:none;display:grid;gap:12px}
+  .dd li{display:grid;grid-template-columns:28px 1fr;gap:10px;font-size:16px}
+  .dd li::before{font-weight:800}
+  .do li::before{content:"✓";color:var(--accepted)}
+  .dont li::before{content:"✕";color:var(--changes)}
+  .voice .q{background:var(--stone);border-radius:14px;padding:14px 18px;margin-top:12px;font-size:16px}
+  .voice .q b{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px}
+  footer{margin-top:48px;display:flex;justify-content:space-between;color:var(--muted);font-size:15px;border-top:1px solid var(--stone2);padding-top:22px}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="mark" viewBox="0 0 64 64">
+      <rect width="64" height="64" rx="17" style="fill:var(--bg,#1F1A17)"/>
+      <path d="M32 9.5C32 9.5 23.5 19.6 23.5 25.2a8.5 8.5 0 0 0 17 0C40.5 19.6 32 9.5 32 9.5Z" style="fill:var(--drop,#E8590C)"/>
+      <path d="M15.5 36.5v8.5a5 5 0 0 0 5 5h23a5 5 0 0 0 5-5v-8.5" fill="none" style="stroke:var(--tray,#F4F1EC)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="markOnly" viewBox="0 0 64 64">
+      <path d="M32 9.5C32 9.5 23.5 19.6 23.5 25.2a8.5 8.5 0 0 0 17 0C40.5 19.6 32 9.5 32 9.5Z" style="fill:var(--drop,#E8590C)"/>
+      <path d="M15.5 36.5v8.5a5 5 0 0 0 5 5h23a5 5 0 0 0 5-5v-8.5" fill="none" style="stroke:var(--tray,#1F1A17)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header>
+  <div class="lockup">
+    <svg width="120" height="120"><use href="#mark"/></svg>
+    <div class="wm">drop<i>desk</i></div>
+  </div>
+  <div class="meta">
+    <div class="disp">Brand guidelines · v1</div>
+    Project 03/50 · Full-stack SaaS · December 2026
+  </div>
+</header>
+<div class="tag">
+  <p>Ask for every file once. <span>See what's still missing</span> at a glance.</p>
+  <div class="pill">Personality: warm, exact, unhurried</div>
+</div>
+
+<!-- LOGO -->
+<div class="row logo-row">
+  <div class="card">
+    <div class="label"><b>01</b> Logo &amp; construction</div>
+    <div class="construct">
+      <div class="grid-bg"><svg width="240" height="240" style="--bg:transparent;--tray:#1F1A17"><use href="#mark"/></svg></div>
+      <ol>
+        <li><span>1</span><div><b>The drop</b><em>A single file arriving. Always tangerine: the one warm thing on the page.</em></div></li>
+        <li><span>2</span><div><b>The tray</b><em>The desk that catches it. Open at the top, so the mark reads "waiting for".</em></div></li>
+        <li><span>3</span><div><b>The tile</b><em>17/64 corner radius, the same as slot cards and the app icon.</em></div></li>
+        <li><span>4</span><div><b>Wordmark</b><em>Lowercase Bricolage Grotesque 800, −4.5% tracking. "desk" carries the accent.</em></div></li>
+        <li><span>5</span><div><b>Clear space</b><em>Keep the height of the drop free on every side. Minimum size 20 px.</em></div></li>
+      </ol>
+    </div>
+  </div>
+  <div class="card">
+    <div class="label"><b>02</b> Lockups &amp; app icon</div>
+    <div class="variants">
+      <div class="v" style="background:var(--stone)"><svg width="56" height="56"><use href="#mark"/></svg><span class="w">drop<span style="color:var(--tangerine)">desk</span></span><small>Primary · on stone</small></div>
+      <div class="v" style="background:var(--espresso);color:var(--stone)"><svg width="56" height="56" style="--bg:#F4F1EC;--tray:#1F1A17"><use href="#mark"/></svg><span class="w">drop<span style="color:var(--tangerine)">desk</span></span><small>Reversed · on espresso</small></div>
+      <div class="v" style="background:var(--tangerine);color:#fff"><svg width="56" height="56" style="--bg:#fff;--drop:#E8590C;--tray:#1F1A17"><use href="#mark"/></svg><span class="w">dropdesk</span><small>Accent · one colour</small></div>
+      <div class="v" style="background:var(--paper);border:1px solid var(--stone2)">
+        <div class="icons">
+          <svg width="76" height="76"><use href="#mark"/></svg>
+          <svg width="48" height="48"><use href="#mark"/></svg>
+          <svg width="32" height="32"><use href="#mark"/></svg>
+          <svg width="20" height="20"><use href="#mark"/></svg>
+        </div><small>App icon · 76 → 20 px</small></div>
+    </div>
+  </div>
+</div>
+
+<!-- COLOUR -->
+<div class="row color-row">
+  <div class="card">
+    <div class="label"><b>03</b> Colour palette</div>
+    <div class="swatches">
+      <div class="sw" style="background:var(--espresso);color:var(--stone);border:0"><div class="n">Espresso</div><div class="h">#1F1A17 · 31 26 23</div><div class="u">Text, sidebar, primary buttons. Never pure black.</div></div>
+      <div class="sw" style="background:var(--tangerine);color:#fff;border:0"><div class="n">Tangerine</div><div class="h">#E8590C</div><div class="u">One action per screen, the drop, focus rings.</div></div>
+      <div class="sw" style="background:var(--stone)"><div class="n">Stone</div><div class="h">#F4F1EC</div><div class="u">Page background, empty slots.</div></div>
+      <div class="sw" style="background:var(--paper)"><div class="n">Paper</div><div class="h">#FFFFFF</div><div class="u">Cards, filled slots, inputs.</div></div>
+    </div>
+    <div class="ratio"><div style="flex:55;background:var(--stone)"></div><div style="flex:25;background:var(--paper)"></div><div style="flex:15;background:var(--espresso)"></div><div style="flex:5;background:var(--tangerine)"></div></div>
+    <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:14px;color:var(--muted)"><span>Stone 55%</span><span>Paper 25%</span><span>Espresso 15%</span><span>Tangerine ≤ 5%</span></div>
+  </div>
+  <div class="card">
+    <div class="label"><b>04</b> File states (the product's core)</div>
+    <div class="states">
+      <div class="st"><div class="dot" style="border:2.5px dashed var(--missing)"></div><div><b>Missing</b><em>Dashed outline: an empty slot waiting for a file</em></div><code>#A89E93</code></div>
+      <div class="st"><div class="dot" style="background:#F7EBCF"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C98A0B" stroke-width="2.6" stroke-linecap="round"><path d="M12 17V6M7 11l5-5 5 5"/></svg></div><div><b>Uploaded</b><em>Honey: received, needs your review</em></div><code>#C98A0B</code></div>
+      <div class="st"><div class="dot" style="background:#DCEDE4"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2F7D5B" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><div><b>Accepted</b><em>Moss: done, locked in</em></div><code>#2F7D5B</code></div>
+      <div class="st"><div class="dot" style="background:#F6DCE5"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B42357" stroke-width="2.6" stroke-linecap="round"><path d="M4 20l4-1L19 8l-3-3L5 16z"/></svg></div><div><b>Needs changes</b><em>Berry: sent back with a note</em></div><code>#B42357</code></div>
+    </div>
+  </div>
+</div>
+
+<!-- TYPE -->
+<div class="row type-row">
+  <div class="card">
+    <div class="label"><b>05</b> Display · Bricolage Grotesque</div>
+    <div class="big">Aa Gg 7/10</div>
+    <p style="margin-top:22px;font:700 34px/1.15 'Bricolage Grotesque';letter-spacing:-0.025em">Brand kit for Café Lumen<br><span style="color:var(--muted)">3 files still missing · due Friday</span></p>
+    <p style="margin-top:16px;color:var(--ink2)">Headings, numbers and the wordmark. Weights 700 and 800, tight tracking, never all caps.</p>
+  </div>
+  <div class="card">
+    <div class="label"><b>06</b> Text · Figtree</div>
+    <p style="font:600 72px/1 Figtree;letter-spacing:-0.02em">Aa</p>
+    <p style="margin-top:18px;font-size:18px;line-height:1.6">Drop your files into the matching slot. You can replace a file until the agency accepts it. Nothing is shared until you press upload.</p>
+    <p style="margin-top:16px;color:var(--ink2)">Body, labels and buttons. 400 · 500 · 600 · 700.</p>
+    <p class="mono" style="margin-top:16px;background:var(--stone);padding:10px 14px;border-radius:10px;font-size:15px">dd.link/r/7Kq2-mX9p · JetBrains Mono for link codes &amp; file sizes</p>
+  </div>
+  <div class="card scale">
+    <div class="label"><b>07</b> Type scale</div>
+    <div><span class="disp" style="font-size:40px;font-weight:800">Display</span><small>40 / 800</small></div>
+    <div><span class="disp" style="font-size:28px;font-weight:700">Page title</span><small>28 / 700</small></div>
+    <div><span class="disp" style="font-size:20px;font-weight:700">Section</span><small>20 / 700</small></div>
+    <div><span style="font-size:16px">Body text</span><small>16 / 500</small></div>
+    <div><span style="font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">Label</span><small>13 / 700</small></div>
+    <div><span class="mono" style="font-size:14px">LOGO-SVG · 24 KB</span><small>14 / mono</small></div>
+  </div>
+</div>
+
+<!-- COMPONENTS -->
+<div class="row comp-row">
+  <div class="card">
+    <div class="label"><b>08</b> Signature component · the asset slot</div>
+    <div class="slots">
+      <div class="slot missing">
+        <div class="thumb" style="border:0"><svg width="44" height="44" style="--bg:transparent;--tray:#A89E93;--drop:#A89E93"><use href="#mark"/></svg></div>
+        <div class="t">Logo on dark</div><div class="s">PNG · transparent · ≥ 1000 px</div>
+        <span class="badge" style="color:#857A70;background:#ECE6DD">Missing</span>
+      </div>
+      <div class="slot">
+        <div class="thumb" style="background:#1F1A17"><span style="font:800 30px 'Bricolage Grotesque';color:#F4F1EC;letter-spacing:-0.04em">lumen<span style="color:#F2B33D">.</span></span></div>
+        <div class="t">Primary logo</div><div class="s mono">lumen-logo.svg · 18 KB</div>
+        <span class="badge" style="color:#9A6A06;background:#F7EBCF">Uploaded · review</span>
+      </div>
+      <div class="slot">
+        <div class="thumb" style="background:var(--stone)"><span style="font:700 50px Georgia,serif">Ag</span></div>
+        <div class="t">Brand font</div><div class="s mono">Lumen-Serif.woff2 · 61 KB</div>
+        <span class="badge" style="color:#2F7D5B;background:#DCEDE4">Accepted</span>
+      </div>
+      <div class="slot" style="border-color:#E9B8C9">
+        <div class="thumb" style="background:#FBF3F6"><svg width="46" height="56" viewBox="0 0 46 56"><rect x="1" y="1" width="44" height="54" rx="6" fill="#fff" stroke="#E9B8C9" stroke-width="2"/><path d="M10 16h26M10 24h26M10 32h16" stroke="#D7A3B5" stroke-width="3" stroke-linecap="round"/></svg></div>
+        <div class="t">Signed contract</div><div class="s">"Page 3 isn't signed yet"</div>
+        <span class="badge" style="color:#B42357;background:#F6DCE5">Needs changes</span>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="label"><b>09</b> Controls</div>
+    <div class="ctrls">
+      <button class="btn" style="background:var(--tangerine);color:#fff">Copy client link</button>
+      <button class="btn" style="background:var(--espresso);color:#fff">Accept file</button>
+      <button class="btn" style="background:var(--paper);color:var(--changes);border:1.5px solid #E9B8C9">Ask for changes</button>
+    </div>
+    <div class="linkchip">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E8590C" stroke-width="2.4" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
+      <span class="mono">dropdesk…/r/7Kq2-mX9p</span><span class="exp">Expires in 13 days</span>
+    </div>
+    <div class="progress">
+      <div style="display:flex;justify-content:space-between;font-weight:700"><span class="disp" style="font-size:22px">7 of 10 received</span><span style="color:var(--accepted)">5 accepted</span></div>
+      <div class="bar" style="margin-top:10px"><div style="flex:5;background:var(--accepted)"></div><div style="flex:1;background:var(--uploaded)"></div><div style="flex:1;background:var(--changes)"></div><div style="flex:3;background:transparent"></div></div>
+    </div>
+    <p style="margin-top:20px;font-size:15px;color:var(--ink2)">Review with the keyboard: <span class="kbd">A</span> accept · <span class="kbd">C</span> ask for changes · <span class="kbd">J</span>/<span class="kbd">K</span> next / previous file</p>
+  </div>
+</div>
+
+<!-- PREVIEWS -->
+<div class="row prev-row">
+  <div>
+    <div class="label"><b>10</b> In the product · agency side (DropDesk brand)</div>
+    <div class="frame">
+      <div class="chrome"><i></i><i></i><i></i><span>dropdesk-danialwajahat.vercel.app/requests/cafe-lumen</span></div>
+      <div class="app">
+        <div class="side">
+          <div style="display:flex;gap:10px;align-items:center;margin-bottom:18px"><svg width="30" height="30" style="--bg:#F4F1EC;--tray:#1F1A17"><use href="#mark"/></svg><span style="font:800 22px 'Bricolage Grotesque';letter-spacing:-0.04em">drop<span style="color:var(--tangerine)">desk</span></span></div>
+          <div class="it on">Requests <b>3</b></div><div class="it">Activity</div><div class="it">Clients</div><div class="it">Branding</div><div class="it">Team</div>
+          <div style="margin-top:auto;font-size:13px;color:#a89e93">Northfield Studio<br><span style="color:#fff">Isabel Moreno</span></div>
+        </div>
+        <div class="main">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start">
+            <div><div style="font-size:13px;color:var(--muted);font-weight:600">Requests / Café Lumen</div><div class="disp" style="font-size:30px;font-weight:800">Brand kit for Café Lumen</div><div style="color:var(--ink2);font-size:15px">John Doe · due Fri 11 Dec · link expires in 13 days</div></div>
+            <button class="btn" style="background:var(--tangerine);color:#fff;font-size:14px;padding:11px 16px">Copy client link</button>
+          </div>
+          <div class="bar" style="margin-top:18px;height:10px"><div style="flex:5;background:var(--accepted)"></div><div style="flex:1;background:var(--uploaded)"></div><div style="flex:1;background:var(--changes)"></div><div style="flex:1"></div></div>
+          <div class="mslots">
+            <div class="ms"><div class="th" style="background:#1F1A17"></div><p>Primary logo<i style="background:var(--uploaded)"></i></p></div>
+            <div class="ms"><div class="th" style="background:var(--stone)"></div><p>Brand font<i style="background:var(--accepted)"></i></p></div>
+            <div class="ms"><div class="th" style="background:#E7D3B8"></div><p>Hero photo<i style="background:var(--accepted)"></i></p></div>
+            <div class="ms"><div class="th" style="background:#FBF3F6"></div><p>Contract<i style="background:var(--changes)"></i></p></div>
+            <div class="ms"><div class="th" style="background:#C9B79F"></div><p>Interior photo<i style="background:var(--accepted)"></i></p></div>
+            <div class="ms"><div class="th" style="background:#F2B33D"></div><p>Colour palette<i style="background:var(--accepted)"></i></p></div>
+            <div class="ms missing"><div class="th"></div><p style="color:var(--muted)">Logo on dark<i style="border:1.5px dashed var(--missing)"></i></p></div>
+            <div class="ms missing"><div class="th"></div><p style="color:var(--muted)">Menu PDF<i style="border:1.5px dashed var(--missing)"></i></p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div>
+    <div class="label"><b>11</b> Client page · wears the agency's colour</div>
+    <div class="frame">
+      <div class="chrome"><i></i><i></i><i></i><span>…/r/7Kq2-mX9p</span></div>
+      <div class="client">
+        <div class="chead">
+          <div style="display:flex;gap:12px;align-items:center"><div style="width:40px;height:40px;border-radius:50%;background:#fff;color:#0F5E5A;display:grid;place-items:center;font:800 20px 'Bricolage Grotesque'">N</div><b style="font-size:17px">Northfield Studio</b></div>
+          <div class="disp" style="font-size:30px;font-weight:800;margin-top:16px">Hi John, we need 3 more files</div>
+          <div style="opacity:.85;font-size:15px">Brand kit for Café Lumen · link open until 16 Dec</div>
+        </div>
+        <div class="cbody">
+          <div class="drop"><div><b>Logo on dark</b><small>PNG with transparency, at least 1000 px</small></div><span class="btn" style="background:#0F5E5A;color:#fff;font-size:14px;padding:9px 14px">Choose file</span></div>
+          <div class="drop"><div><b>Menu PDF</b><small>PDF, up to 25 MB</small></div><span class="btn" style="background:#0F5E5A;color:#fff;font-size:14px;padding:9px 14px">Choose file</span></div>
+          <div class="drop" style="border-color:#E9B8C9;background:#FFF8FA"><div><b>Signed contract</b><small style="color:#B42357">Isabel: "Page 3 isn't signed yet"</small></div><span class="btn" style="background:#0F5E5A;color:#fff;font-size:14px;padding:9px 14px">Replace</span></div>
+          <div style="font-size:14px;color:#5d6f6d;display:flex;gap:10px;align-items:center;margin-top:4px">✓ 5 files accepted · files are stored privately<span style="margin-left:auto;display:flex;gap:6px;align-items:center;font-size:12px;color:#8a9a98">powered by <svg width="14" height="14"><use href="#mark"/></svg> dropdesk</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PRINCIPLES -->
+<div class="row pr-row">
+  <div class="card pr"><div class="num">01</div><h3>Show the gap</h3><p>The empty slot is the hero. Missing files are always dashed and visible first, never hidden in a list.</p></div>
+  <div class="card pr"><div class="num">02</div><h3>One warm action</h3><p>Only one tangerine thing per screen. Everything else is espresso, stone and paper.</p></div>
+  <div class="card pr"><div class="num">03</div><h3>Their brand, our frame</h3><p>Clients see the agency's colour and logo. DropDesk shrinks to a small "powered by" in the corner.</p></div>
+  <div class="card pr"><div class="num">04</div><h3>Calm about security</h3><p>Say plainly what happens to a file ("stored privately", "link open until 16 Dec"). No padlock theatre.</p></div>
+</div>
+
+<div class="row dd-row">
+  <div class="card dd do"><div class="label"><b>12</b> Do</div><ul>
+    <li>Name files by what they are: "Logo on dark", not "File 3"</li>
+    <li>Pair every state colour with an icon and a word</li>
+    <li>Use stone for empty space and paper for content</li>
+    <li>Keep corners round: 17/64 on tiles, 14–24 px on cards</li></ul></div>
+  <div class="card dd dont"><div class="label"><b>13</b> Don't</div><ul>
+    <li>Use blue, purple gradients or glassy effects</li>
+    <li>Put tangerine on body text or big backgrounds in the app</li>
+    <li>Recolour, rotate or outline the logo</li>
+    <li>Write alarming copy: "Upload failed!!" or "WARNING"</li></ul></div>
+  <div class="card voice"><div class="label"><b>14</b> Voice</div>
+    <p style="color:var(--ink2);font-size:16px">Friendly, specific and short, like a good project manager.</p>
+    <div class="q"><b style="color:var(--accepted)">Say</b>"That PDF is 31 MB. The limit is 25 MB. Try exporting it with smaller images."</div>
+    <div class="q"><b style="color:var(--changes)">Not</b>"Error 413: payload too large."</div></div>
+</div>
+
+<footer><span>DropDesk brand guidelines v1 · draft for approval</span><span>Bricolage Grotesque, Figtree &amp; JetBrains Mono · SIL Open Font License</span></footer>
+</body>
+</html>

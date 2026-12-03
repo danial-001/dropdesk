@@ -1,0 +1,19 @@
+name: dropdesk
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: dropdesk
+      POSTGRES_PASSWORD: dropdesk
+      POSTGRES_DB: dropdesk
+    ports:
+      - '127.0.0.1:5434:5432'
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U dropdesk -d dropdesk']
+      interval: 2s
+      timeout: 5s
+      retries: 30
+volumes:
+  postgres:

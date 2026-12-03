@@ -29,8 +29,10 @@ test('production upload stays private and workspace deletion purges the objects'
   let signedUp = false;
   const storageUrls = new Set<string>();
   client.on('response', async (response) => {
-    const host = new URL(response.url()).hostname;
-    if (host !== 'blob.vercel-storage.com' && !host.endsWith('.blob.vercel-storage.com')) return;
+    const { hostname, pathname } = new URL(response.url());
+    const blobApi = hostname === 'vercel.com' && pathname.startsWith('/api/blob/');
+    const blobHost = hostname === 'blob.vercel-storage.com' || hostname.endsWith('.blob.vercel-storage.com');
+    if (!blobApi && !blobHost) return;
     const body: unknown = await response.json().catch(() => null);
     if (!body || typeof body !== 'object' || !('url' in body) || typeof body.url !== 'string') return;
     storageUrls.add(body.url);

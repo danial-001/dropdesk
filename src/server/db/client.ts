@@ -11,9 +11,14 @@ const cached = env.NODE_ENV === 'production' || globalDb.dropdeskClientClass ===
   : undefined;
 if (!cached && globalDb.dropdeskDb) void globalDb.dropdeskDb.$disconnect().catch(() => {});
 
+const connection = new URL(env.DATABASE_URL);
+if (env.STORAGE_DRIVER === 'blob' && connection.searchParams.get('sslmode') === 'require') {
+  connection.searchParams.set('sslmode', 'verify-full');
+}
+
 export const db = cached ?? new PrismaClient({
   adapter: new PrismaPg({
-    connectionString: env.DATABASE_URL,
+    connectionString: connection.href,
     max: env.STORAGE_DRIVER === 'local' ? 12 : 5,
     connectionTimeoutMillis: 15_000,
     idleTimeoutMillis: 30_000,

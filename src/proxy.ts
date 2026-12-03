@@ -10,7 +10,7 @@ export function proxy(request: NextRequest) {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "font-src 'self'",
-    "connect-src 'self' https://*.private.blob.vercel-storage.com https://blob.vercel-storage.com",
+    "connect-src 'self' https://vercel.com/api/blob/ https://*.private.blob.vercel-storage.com https://blob.vercel-storage.com",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

@@ -67,3 +67,20 @@
 - Decisions/assumptions — HEIC files can be stored by signature, and a WebP preview is generated only when the installed sharp decoder can read the file. Hosted Blob and physical phone checks remain pending.
 - Runtime dependencies — Next.js and React provide routes, server rendering and interactive forms. Zod validates boundaries. Prisma, adapter-pg and pg connect to PostgreSQL, and dotenv loads the local CLI environment. sharp rasterizes previews and brand artwork. File, auth and UI dependencies are documented in Phases 3–5.
 - Commit — fix: preserve review history and document DropDesk QA
+
+## Phase 8 — Private GitHub repository — 2026-12-04
+
+- Done — Created the private repository, pushed main and added the six project topics. The branch tracks origin/main. [DropDesk repository](https://github.com/danial-001/dropdesk)
+- CI — GitHub Actions runs lint, TypeScript, unit and Postgres integration checks, a production build and browser journeys. The first push tested application commit e1dcdd3. [CI run](https://github.com/danial-001/dropdesk/actions/runs/47200932592)
+- Commit — docs: record private repository and deployment handover
+
+## Handover
+
+- Source — Private repository on main. [DropDesk](https://github.com/danial-001/dropdesk)
+- CI — Latest run and status on the workflow page. [GitHub Actions](https://github.com/danial-001/dropdesk/actions/workflows/ci.yml)
+- Local setup — Set NODE_OPTIONS to --use-system-ca on Windows, then follow the README to prepare .env. Run npm install, npm run db:up, npm run db:migrate, npm run db:seed and npm run dev.
+- Verification — The final local run passed 38 unit tests, 35 integration tests and 12 browser cases. The hosted Blob contract remained skipped.
+- Production — Phase 9 depends on the Neon connection URLs in the ignored .env.production.local, a signed-in Vercel CLI and Danial’s explicit go. The private Blob store is connected after Vercel project creation.
+- Launch files — Phase 10 creates both demo videos, the CoverLab cover and options, the screenshots and the LinkedIn draft after the production smoke test.
+- Unverified — Physical phone upload, screen reader behavior and the production private Blob path.
+- Possible v1.1 work — Email delivery and team invitations remain outside the v1 scope.

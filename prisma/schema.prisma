@@ -1,0 +1,285 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  OWNER
+}
+
+enum RequestStatus {
+  OPEN
+  CLOSED
+}
+
+enum SlotKind {
+  LOGO
+  IMAGE
+  DOCUMENT
+  FONT
+  ARCHIVE
+}
+
+enum FileType {
+  SVG
+  PDF
+  EPS
+  AI
+  PNG
+  JPEG
+  WEBP
+  HEIF
+  DOCX
+  XLSX
+  PPTX
+  WOFF2
+  WOFF
+  OTF
+  TTF
+  ZIP
+}
+
+enum SlotState {
+  MISSING
+  UPLOADED
+  NEEDS_CHANGES
+  ACCEPTED
+}
+
+enum UploadSource {
+  LINK
+  MEMBER
+}
+
+enum ActivityType {
+  UPLOADED
+  REPLACED
+  ACCEPTED
+  CHANGES_REQUESTED
+  LINK_CREATED
+  LINK_REVOKED
+  LINK_EXPIRED
+  LINK_EXTENDED
+  REQUEST_CLOSED
+  REQUEST_REOPENED
+}
+
+model User {
+  id           String          @id @default(uuid()) @db.Uuid
+  email        String          @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime        @default(now()) @db.Timestamptz(3)
+  memberships  Membership[]
+  requests     Request[]
+  links        ShareLink[]
+  activity     Activity[]
+  activityRead ActivityRead[]
+  pending      PendingUpload[]
+}
+
+model Workspace {
+  id           String         @id @default(uuid()) @db.Uuid
+  name         String
+  logoKey      String?
+  createdAt    DateTime       @default(now()) @db.Timestamptz(3)
+  memberships  Membership[]
+  templates    Template[]
+  requests     Request[]
+  activity     Activity[]
+  activityRead ActivityRead[]
+}
+
+model Membership {
+  userId      String    @db.Uuid
+  workspaceId String    @db.Uuid
+  role        Role      @default(OWNER)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@id([userId, workspaceId])
+  @@index([workspaceId])
+}
+
+model Template {
+  id          String         @id @default(uuid()) @db.Uuid
+  workspaceId String?        @db.Uuid
+  systemKey   String?        @unique
+  name        String
+  description String
+  workspace   Workspace?     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  slots       TemplateSlot[]
+
+  @@index([workspaceId])
+}
+
+model TemplateSlot {
+  id           String   @id @default(uuid()) @db.Uuid
+  templateId   String   @db.Uuid
+  position     Int
+  label        String
+  hint         String
+  kind         SlotKind
+  allowedTypes FileType[]
+  maxBytes     Int
+  required     Boolean
+  template     Template @relation(fields: [templateId], references: [id], onDelete: Cascade)
+
+  @@index([templateId, position])
+}
+
+model Request {
+  id            String        @id @default(uuid()) @db.Uuid
+  workspaceId   String        @db.Uuid
+  title         String
+  clientName    String
+  contactName   String
+  message       String
+  brandColor    String
+  clientLogoKey String?
+  dueAt         DateTime?     @db.Date
+  status        RequestStatus @default(OPEN)
+  closedAt      DateTime?     @db.Timestamptz(3)
+  createdById   String        @db.Uuid
+  createdAt     DateTime      @default(now()) @db.Timestamptz(3)
+  workspace     Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  createdBy     User          @relation(fields: [createdById], references: [id])
+  links         ShareLink[]
+  slots         Slot[]
+  activity      Activity[]
+
+  @@index([workspaceId, status, createdAt])
+  @@index([status, closedAt])
+}
+
+model ShareLink {
+  id              String          @id @default(uuid()) @db.Uuid
+  requestId       String          @db.Uuid
+  tokenHash       String          @unique
+  tokenCiphertext String
+  expiresAt       DateTime        @db.Timestamptz(3)
+  revokedAt       DateTime?       @db.Timestamptz(3)
+  createdById     String          @db.Uuid
+  createdAt       DateTime        @default(now()) @db.Timestamptz(3)
+  lastUsedAt      DateTime?       @db.Timestamptz(3)
+  expirationLoggedAt DateTime?    @db.Timestamptz(3)
+  request         Request         @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  createdBy       User            @relation(fields: [createdById], references: [id])
+  versions        FileVersion[]
+  activity        Activity[]
+  pending         PendingUpload[]
+
+  @@index([requestId])
+  @@index([expiresAt])
+}
+
+model Slot {
+  id                String    @id @default(uuid()) @db.Uuid
+  requestId         String    @db.Uuid
+  position          Int
+  label             String
+  hint              String
+  kind              SlotKind
+  allowedTypes      FileType[]
+  maxBytes          Int
+  required          Boolean
+  state             SlotState @default(MISSING)
+  currentVersionId  String?   @db.Uuid
+  acceptedVersionId String?   @db.Uuid
+  reviewedVersionId String?   @db.Uuid
+  changeNote        String?
+  updatedAt         DateTime  @updatedAt @db.Timestamptz(3)
+  request           Request   @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  versions          FileVersion[] @relation("SlotVersions")
+  currentVersion    FileVersion?  @relation("CurrentVersion", fields: [currentVersionId, id], references: [id, slotId], onDelete: NoAction, onUpdate: NoAction)
+  acceptedVersion   FileVersion?  @relation("AcceptedVersion", fields: [acceptedVersionId, id], references: [id, slotId], onDelete: NoAction, onUpdate: NoAction)
+  reviewedVersion   FileVersion?  @relation("ReviewedVersion", fields: [reviewedVersionId, id], references: [id, slotId], onDelete: NoAction, onUpdate: NoAction)
+  pending           PendingUpload[]
+
+  @@index([requestId, position])
+  @@index([requestId, state])
+}
+
+model FileVersion {
+  id           String       @id @default(uuid()) @db.Uuid
+  slotId       String       @db.Uuid
+  number       Int
+  storageKey   String       @unique
+  thumbnailKey String?
+  originalName String
+  cleanName    String
+  detectedType FileType
+  bytes        Int
+  sha256       String
+  width        Int?
+  height       Int?
+  uploadedVia  UploadSource
+  linkId       String?      @db.Uuid
+  createdAt    DateTime     @default(now()) @db.Timestamptz(3)
+  slot         Slot         @relation("SlotVersions", fields: [slotId], references: [id], onDelete: Cascade)
+  link         ShareLink?   @relation(fields: [linkId], references: [id], onDelete: NoAction)
+  currentFor   Slot[]       @relation("CurrentVersion")
+  acceptedFor  Slot[]       @relation("AcceptedVersion")
+  reviewedFor  Slot[]       @relation("ReviewedVersion")
+
+  @@unique([slotId, number])
+  @@unique([id, slotId])
+}
+
+model Activity {
+  id          String       @id @default(uuid()) @db.Uuid
+  workspaceId String       @db.Uuid
+  requestId   String       @db.Uuid
+  slotId      String?      @db.Uuid
+  versionId   String?      @db.Uuid
+  type        ActivityType
+  actorUserId String?      @db.Uuid
+  actorLinkId String?      @db.Uuid
+  data        Json         @default("{}")
+  createdAt   DateTime     @default(now()) @db.Timestamptz(3)
+  workspace   Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  request     Request      @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  actorUser   User?        @relation(fields: [actorUserId], references: [id], onDelete: NoAction)
+  actorLink   ShareLink?   @relation(fields: [actorLinkId], references: [id], onDelete: NoAction)
+
+  @@index([workspaceId, createdAt])
+  @@index([requestId, createdAt])
+}
+
+model ActivityRead {
+  userId      String    @db.Uuid
+  workspaceId String    @db.Uuid
+  lastReadAt  DateTime  @db.Timestamptz(3)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@id([userId, workspaceId])
+}
+
+model PendingUpload {
+  id            String    @id @default(uuid()) @db.Uuid
+  linkId        String?   @db.Uuid
+  userId        String?   @db.Uuid
+  slotId        String    @db.Uuid
+  quarantineKey String    @unique
+  declaredName  String
+  declaredBytes Int
+  expiresAt     DateTime  @db.Timestamptz(3)
+  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
+  link          ShareLink? @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  user          User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  slot          Slot      @relation(fields: [slotId], references: [id], onDelete: Cascade)
+
+  @@index([slotId])
+  @@index([expiresAt])
+}
+
+model RateBucket {
+  key         String   @id
+  windowStart DateTime @db.Timestamptz(3)
+  count       Int
+}

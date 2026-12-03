@@ -15,3 +15,11 @@
 - Problems — Next.js 16.5 introduced a second agent-file switch, so the first development launch appended text to AGENTS.md. Restored the original bytes, verified SHA-256 and disabled both agent-file writers.
 - Brand samples — Compression and lighting make pixel values vary. The board's printed swatch values take priority for the four named swatches. SVG rendered successfully on sharp 0.35.6. The installed Windows binary exposes AVIF as the HEIF-family file suffix, so HEIC decoding still needs a real fixture check.
 - Commit — chore: scaffold DropDesk and capture product decisions
+
+## Phase 2 — Data model and invariants — 2026-12-03
+
+- Done — Prisma data model, initial migration with PostgreSQL constraints and triggers, and pure domain functions for slots, expiry, branding, filenames and limits. The seed creates three templates and 18 template slots. A database query confirmed zero accounts after seeding.
+- Tests — Lint and TypeScript passed. 16 unit tests and eight real Postgres tests passed. The migration deployed to the app and test databases. Prisma migrate diff returned an empty migration with the hand-written SQL applied.
+- Decisions/assumptions — SQL also checks the slot size on templates and requires exactly one authorizing actor per pending upload. Integration tests target a separate _test database and remove only their own fixture rows.
+- Versions verified — Prisma CLI, client and pg adapter 7.10.1. Real Prisma ORM and raw-query failures verified SQLSTATE 23514, 23505, P0001 and 23503 through the adapter cause.
+- Commit — feat: enforce DropDesk data invariants in PostgreSQL

@@ -38,4 +38,19 @@ describe('local storage contract', () => {
 
 describe.skipIf(!env.BLOB_READ_WRITE_TOKEN)('private Blob storage contract', () => {
   contract(() => new BlobStorage(env.BLOB_READ_WRITE_TOKEN!));
+
+  it('reports the original byte length for compressible private objects', async () => {
+    const store = new BlobStorage(env.BLOB_READ_WRITE_TOKEN!);
+    const key = `contract/${randomUUID()}/compressible`;
+    const data = Buffer.alloc(9 * 1024 * 1024, 1);
+    try {
+      await store.put(key, data);
+      const stored = await store.get(key);
+      expect(stored?.size).toBe(data.length);
+      const uploaded = Buffer.from(await new Response(stored?.stream).arrayBuffer());
+      expect(uploaded.equals(data)).toBe(true);
+    } finally {
+      await store.remove(key);
+    }
+  });
 });

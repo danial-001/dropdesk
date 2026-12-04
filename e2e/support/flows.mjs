@@ -59,6 +59,17 @@ export async function openReview(page, slot) {
   await expect(page.getByRole('heading', { name: slot, exact: true })).toBeVisible();
 }
 
+export async function expectPreviewFits(image) {
+  await expect(image).toBeVisible();
+  await expect.poll(() => image.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    const frame = element.parentElement.getBoundingClientRect();
+    return element.naturalWidth > 0 && getComputedStyle(element).objectFit === 'contain'
+      && rect.top >= frame.top - 1 && rect.left >= frame.left - 1
+      && rect.bottom <= frame.bottom + 1 && rect.right <= frame.right + 1;
+  })).toBe(true);
+}
+
 export async function removeWorkspace(page, name = 'Lumen Studio') {
   if (!(await page.context().cookies()).some(({ name }) => name === 'dropdesk_token')) return;
   await page.goto('/settings');

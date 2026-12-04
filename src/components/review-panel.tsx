@@ -3,7 +3,7 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import * as Toast from '@radix-ui/react-toast';
 import * as Tooltip from '@radix-ui/react-tooltip';
-import { Check, CircleHelp, Download, MessageSquare, RefreshCw, X } from 'lucide-react';
+import { Check, CircleHelp, Download, Maximize2, MessageSquare, RefreshCw, X } from 'lucide-react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useSyncExternalStore, useTransition } from 'react';
@@ -34,6 +34,7 @@ export function ReviewPanel({ slot, versions, close, navigate, timeZone, contact
   const [note, setNote] = useState('');
   const [noteOpen, setNoteOpen] = useState(false);
   const [help, setHelp] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
   const [notice, setNotice] = useState('');
   const [result, setResult] = useState<{ message: string; newest?: number } | null>(null);
   const [pending, start] = useTransition();
@@ -41,6 +42,8 @@ export function ReviewPanel({ slot, versions, close, navigate, timeZone, contact
   const noteField = useRef<HTMLTextAreaElement>(null);
   const version = versions[index] ?? versions[0];
   const canReview = slot.state === 'UPLOADED' && !closed && index === 0;
+  const previewRatio = version?.width && version.height
+    ? Math.min(1.8, Math.max(.75, version.width / version.height)) : 4 / 3;
 
   function decide(action: 'accept' | 'requestChanges') {
     if (!canReview || pending || !version) return;
@@ -73,7 +76,7 @@ export function ReviewPanel({ slot, versions, close, navigate, timeZone, contact
   useEffect(() => { if (noteOpen) noteField.current?.focus(); }, [noteOpen]);
   useEffect(() => {
     function shortcut(event: KeyboardEvent) {
-      if (event.altKey || event.metaKey || event.ctrlKey || help || event.defaultPrevented) return;
+      if (event.altKey || event.metaKey || event.ctrlKey || help || previewOpen || event.defaultPrevented) return;
       if (event.key === 'Escape' && !narrow) { close(); return; }
       const target = event.target;
       if (target instanceof HTMLElement && target.closest('[role=dialog]:not(.review-sheet)')) return;
@@ -104,11 +107,34 @@ export function ReviewPanel({ slot, versions, close, navigate, timeZone, contact
     {heading}
     {version ? <>
       <p className="mono file-name">{version.originalName}</p>
-      <div className="review-preview">{version.thumbnail
-        ? <Image src={`/api/thumbs/${version.id}`} width={480} height={360} alt={`Preview of ${slot.label}`} unoptimized/>
-        : <KindIcon kind={slot.kind} size={84}/>}</div>
+      {version.thumbnail ? <div className="review-preview" style={{ aspectRatio: previewRatio }}>
+        <Image src={`/api/thumbs/${version.id}`} alt={`Preview of ${slot.label}`} fill sizes="(max-width: 430px) 90vw, 390px" unoptimized/>
+      </div> : <div className="review-preview-fallback">
+        <KindIcon kind={slot.kind} size={36}/><span>Preview unavailable</span>
+      </div>}
       <div className="review-meta"><span>{fileTypeLabel(version.detectedType)} · {formatBytes(version.bytes)}{version.width && version.height ? ` · ${version.width} × ${version.height}` : ''}</span>
-        <a className="icon-button" href={`/api/files/${version.id}`} aria-label="Download this version"><Download size={18}/></a></div>
+        <div className="review-meta-actions">
+          {version.thumbnail && <Dialog.Root open={previewOpen} onOpenChange={setPreviewOpen}>
+            <Dialog.Trigger asChild>
+              <button className="icon-button" type="button" aria-label={`Enlarge preview of ${slot.label}`} title="Enlarge preview"><Maximize2 size={17}/></button>
+            </Dialog.Trigger>
+            <Dialog.Portal>
+              <Dialog.Overlay className="dialog-backdrop preview-overlay"/>
+              <Dialog.Content className="dialog-card preview-dialog stack" aria-describedby={undefined}>
+                <div className="dialog-heading">
+                  <Dialog.Title>File preview</Dialog.Title>
+                  <Dialog.Close className="icon-button" aria-label="Close file preview"><X size={20}/></Dialog.Close>
+                </div>
+                <p className="mono file-name">{version.originalName}</p>
+                <div className="preview-expanded">
+                  <Image src={`/api/thumbs/${version.id}`} alt={`Preview of ${slot.label}`} fill sizes="(max-width: 896px) 95vw, 896px" unoptimized/>
+                </div>
+              </Dialog.Content>
+            </Dialog.Portal>
+          </Dialog.Root>}
+          <a className="icon-button" href={`/api/files/${version.id}`} aria-label="Download this version"><Download size={18}/></a>
+        </div>
+      </div>
       <State state={slot.state}/>
       {slot.changeNote && <div className="review-note"><MessageSquare size={17}/><p>{slot.changeNote}</p></div>}
       {result && <div className="notice error stack" role="alert"><p>{result.message}</p>{result.newest &&

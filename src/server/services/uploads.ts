@@ -199,7 +199,7 @@ export async function finalizeUpload(
       const bytes = await readBytes(object.stream, slot.maxBytes);
       if (bytes.length !== pending.declaredBytes) throw new DomainError('FILE_SIZE');
       const detected = await sniff(bytes, fileTypes) ?? 'OTHER';
-      const preview = await rasterPreview(bytes, detected);
+      const preview = await rasterPreview(bytes, detected, 960);
       await enforceQuota(tx, actor.workspaceId, bytes.length + (preview?.webp.length ?? 0));
       const count = await tx.fileVersion.aggregate({ where: { slotId: slot.id }, _max: { number: true } });
       const number = (count._max.number ?? 0) + 1;

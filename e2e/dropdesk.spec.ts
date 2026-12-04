@@ -3,7 +3,7 @@ import { expect, test, type Browser, type Page } from '@playwright/test';
 import { Client } from 'pg';
 import { fromBufferPromise } from 'yauzl';
 import { readFile } from 'node:fs/promises';
-import { createBrandRequest, fixture, openReview, removeWorkspace, shareRequest, signUp, uploadOne } from './support/flows.mjs';
+import { createBrandRequest, expectPreviewFits, fixture, openReview, removeWorkspace, shareRequest, signUp, uploadOne } from './support/flows.mjs';
 
 async function requestSetup(page: Page) {
   await signUp(page);
@@ -51,6 +51,15 @@ test('agency collects three files, returns a version, reviews and downloads the 
 
     await page.goto(path);
     await openReview(page, 'Primary logo');
+    const logoCard = page.locator('.slot-card').filter({ has: card(page, 'Primary logo') });
+    await expectPreviewFits(logoCard.locator('.slot-preview img'));
+    await expectPreviewFits(page.locator('.review-preview img'));
+    await page.getByRole('button', { name: 'Enlarge preview of Primary logo' }).click();
+    const preview = page.getByRole('dialog', { name: 'File preview' });
+    await expectPreviewFits(preview.getByRole('img', { name: 'Preview of Primary logo' }));
+    await page.keyboard.press('Escape');
+    await expect(preview).toBeHidden();
+    await expect(page.getByRole('heading', { name: 'Primary logo', exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Request changes', exact: true }).click();
     await page.getByLabel('What should change?').fill('Please include a monochrome logo.');
     await page.getByRole('button', { name: 'Send change request' }).click();
@@ -152,6 +161,7 @@ test('keyboard-only review and mobile upload work against a production build', a
     await expect(page.getByRole('heading', { name: 'Primary logo', exact: true })).toBeVisible();
     await page.keyboard.press('j');
     await expect(page.getByRole('heading', { name: 'Colour guide', exact: true })).toBeVisible();
+    await expect(page.getByText('Preview unavailable', { exact: true })).toBeVisible();
     await page.keyboard.press('k');
     await expect(page.getByRole('heading', { name: 'Primary logo', exact: true })).toBeVisible();
     await page.keyboard.press('a');

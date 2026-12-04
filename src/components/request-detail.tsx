@@ -85,7 +85,7 @@ export function RequestDetail({ request, slots, versions, review, url, expiry, t
             className={`slot-card slot-${slot.state.toLowerCase()} ${slot.id === active?.id ? 'slot-selected' : ''}`}>
             <div className="slot-open">
               <span className="slot-preview">{slot.current?.thumbnail
-                ? <Image src={`/api/thumbs/${slot.current.id}`} width={360} height={230} alt="" unoptimized/>
+                ? <Image src={`/api/thumbs/${slot.current.id}`} alt="" fill sizes="(max-width: 520px) 50vw, 20vw" unoptimized/>
                 : <KindIcon kind={slot.kind} size={43}/>}</span>
               <span className="slot-copy"><button className="slot-title" type="button" onClick={() => select(slot.id)}
                 aria-label={`Review ${slot.label}`} aria-describedby={`slot-details-${slot.id} slot-status-${slot.id}`}

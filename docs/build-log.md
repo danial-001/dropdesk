@@ -106,6 +106,11 @@
 - Added a workspace replacement service that keeps the existing owner's user record when recreating their workspace. An integration test verifies the old link closes, the other tenant remains accessible and the original credentials and session open the new workspace.
 - Verified the image split and mobile stacking at 1440, 760 and 360 px and checked both auth views with axe. The production smoke now checks image loading and the two home views as well as the upload journey.
 
+## Follow-up — Full-image review previews — 2026-12-04
+
+- Bounded the request card and review images to their frames so the full artwork stays visible. Added an expandable review preview and an explicit download fallback for files without a raster preview.
+- Increased the raster size for new file previews to 960 px. Verified existing thumbnails remain compatible and added browser coverage for frame bounds, opening and closing the preview and the phone review drawer.
+
 ## Handover
 
 - Source — Private repository on main. [DropDesk](https://github.com/danial-001/dropdesk)

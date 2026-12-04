@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { list } from '@vercel/blob';
 import { fromBufferPromise } from 'yauzl';
-import { createBrandRequest, openReview, removeWorkspace, shareRequest, signUp, uploadOne } from './support/flows.mjs';
+import { createBrandRequest, expectPreviewFits, openReview, removeWorkspace, shareRequest, signUp, uploadOne } from './support/flows.mjs';
 
 async function originalsFor(requestId: string, token: string) {
   const keys: string[] = [];
@@ -84,6 +84,7 @@ test('production upload stays private and workspace deletion purges the objects'
     await uploadOne(client, 'Primary logo', { name: 'sample.txt', mimeType: 'text/plain', buffer: sample });
     await expect.poll(() => storageUrls.size).toBeGreaterThan(0);
     await uploadOne(client, 'Brand font', { name: 'multipart.bin', mimeType: 'application/octet-stream', buffer: Buffer.alloc(9 * 1024 * 1024, 1) });
+    await uploadOne(client, 'Logo variant', 'lumen-logo.svg');
     await expect.poll(() => storageUrls.size).toBeGreaterThan(0);
     for (const url of storageUrls) {
       expect(new URL(url).hostname.endsWith('.private.blob.vercel-storage.com')).toBe(true);
@@ -91,6 +92,18 @@ test('production upload stays private and workspace deletion purges the objects'
     }
     expect((await originalsFor(id, token)).length).toBeGreaterThan(0);
     await page.goto(path);
+    await openReview(page, 'Logo variant');
+    const logo = page.locator('.slot-card').filter({ has: page.getByRole('button', { name: 'Review Logo variant' }) });
+    await expectPreviewFits(logo.locator('.slot-preview img'));
+    await expectPreviewFits(page.locator('.review-preview img'));
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expectPreviewFits(page.getByRole('dialog', { name: 'Logo variant' }).locator('.review-preview img'));
+    await page.getByRole('button', { name: 'Enlarge preview of Logo variant' }).click();
+    const preview = page.getByRole('dialog', { name: 'File preview' });
+    await expectPreviewFits(preview.getByRole('img', { name: 'Preview of Logo variant' }));
+    await preview.getByRole('button', { name: 'Close file preview' }).click();
+    await page.getByRole('button', { name: 'Close review' }).click();
+    await page.setViewportSize({ width: 1440, height: 900 });
     await openReview(page, 'Primary logo');
     const original = await page.request.get((await page.getByRole('link', { name: 'Download this version' }).getAttribute('href'))!);
     expect(original.headers()['content-disposition']).toMatch(/^attachment;/);

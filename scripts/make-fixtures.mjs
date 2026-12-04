@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import sharp from 'sharp';
 import { ZipFile } from 'yazl';
 
@@ -42,6 +42,9 @@ async function zip(entries) {
 }
 
 const png = await sharp(logo).png().toBuffer();
+// The source photographs are kept locally so ordinary test runs need no network.
+const latte = await readFile(new URL('latte.jpg', folder));
+const barista = await readFile(new URL('barista.jpg', folder));
 await Promise.all([
   save('lumen-logo.svg', logo),
   save('logo-dark.svg', svg(wordmark, true)),
@@ -54,6 +57,6 @@ await Promise.all([
   save('signed-contract.pdf', pdf('Signed project agreement', ['Sample agreement for the fictional Cafe Lumen project.', 'Agency: Lumen Studio', 'Client contact: John Doe', 'Approved for this demonstration.'])),
   save('copy-deck.pdf', pdf('Copy deck', ['A good day begins here.', 'Coffee, conversation and a place to pause.'])),
   save('renamed-png.pdf', png),
-  save('products.zip', await zip([['lumen-label.png', png]])),
-  save('team.zip', await zip([['studio-mark.svg', logo]])),
+  save('products.zip', await zip([['latte.jpg', latte], ['lumen-label.png', png]])),
+  save('team.zip', await zip([['barista.jpg', barista]])),
 ]);

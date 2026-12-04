@@ -2,20 +2,20 @@
 
 DropDesk lets creative agencies collect every file a project needs through one private, expiring link.
 
-Project 03/50 in Danial Wajahat’s 50 Projects Challenge. The planned production URL is `https://dropdesk-danialwajahat.vercel.app`.
+Project 03/50 in Danial Wajahat’s 50 Projects Challenge. Try [DropDesk](https://dropdesk-danialwajahat.vercel.app) or see the [launch pack](docs/launch/README.md) for both demo videos. Hosted verification is recorded in the [build log](docs/build-log.md).
 
 ![The DropDesk agency request with seven uploaded files and a review panel.](docs/qa/screens/1440/request-review.png)
 
 ## What it does
 
-- Start from a Brand kit or build a request slot by slot. Give each slot a name, allowed file types and a size limit.
+- Start from a Brand kit or build a request slot by slot. Give each slot a name and a size limit. Each slot accepts any file format.
 - Share an account-free upload page in the client’s colours. Watch each upload progress independently and return a file with a note.
 - Review the current file and its version history. Download accepted files in a ZIP with clean, unique names.
 - Close or reopen requests, follow recent activity and manage workspace settings.
 
 ## The decision
 
-A client link gives access to one request and its eligible upload slots. Expiry, revocation and request closure are checked on every client operation. Uploads land in quarantine, and only files that pass size, type and quota checks enter a request. Originals remain private and use authorized attachment downloads.
+A client link gives access to one request and its eligible upload slots. Expiry, revocation and request closure are checked on every client operation. Uploads land in quarantine, where DropDesk checks their actual byte count against the slot limit and workspace quota. Format detection determines whether the app can generate a preview. Originals remain private and use authorized attachment downloads.
 
 The agency reviews a specific version. If the client replaces the file while the review is open, the acceptance write matches zero rows and the panel asks the agency to review the newer version.
 
@@ -114,7 +114,7 @@ Playwright runs a production build on port 3100. Set `BASE_URL` to target a runn
 
 ## Deployment and limits
 
-The production target is Vercel Hobby and private Blob in Singapore, with Neon Postgres 17 in AWS Singapore. Apply the migrations with the direct connection, seed the templates, then deploy. `GET /api/health` reports the version and database status. The daily retention job calls `GET /api/cron/sweep` with the cron bearer secret. For a local run, use `npm run storage:sweep`.
+Production uses Vercel Hobby, private Blob and Neon PostgreSQL 18 in Singapore. Local Docker and CI use PostgreSQL 17. Apply the migrations with the direct connection, seed the templates, then deploy. `GET /api/health` reports the version and database status. The daily retention job calls `GET /api/cron/sweep` with the cron bearer secret. For a local run, use `npm run storage:sweep`.
 
 DropDesk supports one owner per workspace. Agencies send the link themselves. The service checks file bytes and provides private downloads, with no malware scanning. SVG and supported images can have generated WebP previews. PDF, archive and font files use type icons. HEIC previews depend on decoder availability. Vercel Blob and Neon usage are subject to their platform quotas.
 

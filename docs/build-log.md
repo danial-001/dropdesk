@@ -74,13 +74,38 @@
 - CI — GitHub Actions runs lint, TypeScript, unit and Postgres integration checks, a production build and browser journeys. The first push tested application commit e1dcdd3. [CI run](https://github.com/danial-001/dropdesk/actions/runs/47200932592)
 - Commit — docs: record private repository and deployment handover
 
+## Phase 9 — Production deployment — 2026-12-04
+
+- Setup — Provisioned a Neon database in AWS Singapore and private Vercel Blob in Singapore. Danial approved the provisioned PostgreSQL 18 database. Docker and CI continue on PostgreSQL 17. Applied both migrations in 19.4 seconds, seeded the three templates in 4.3 seconds, and checked schema drift in 5.5 seconds. The schema diff was empty.
+- Deployment — Created the DropDesk project in Vercel, configured the Singapore region and daily sweep, and attached the production domain to the project. The health check reported a reachable database. The authenticated sweep returned HTTP 200. [DropDesk production](https://dropdesk-danialwajahat.vercel.app)
+- Browser smoke — The first run reached the client portal and passed the headers and axe assertions, then stalled on the private Blob upload. The SDK sends browser upload requests to Vercel’s Blob API endpoint. The fix allows that endpoint in the connection policy and updates the smoke test to inspect the upload response. Verified that the failed run’s workspace, user and storage objects were removed.
+- Checks — The fix passed lint, typecheck, a local production build, 38 unit tests, 35 integration tests and the GitHub browser jobs. The private Blob storage contract passed separately using the connected store. [GitHub Actions run](https://github.com/danial-001/dropdesk/actions/runs/47212505367)
+- Source deployment — Vercel rejected the Git-attributed CLI deployment with `TEAM_ACCESS_REQUIRED`. The signed-in project owner deployed a clean source snapshot through the Vercel CLI. Automatic Git deployment still requires a provider connection.
+- Local production credentials — Kept in the ignored `.data/production-cli.env` for explicit CLI use. This keeps Next.js local production builds on their regular local environment.
+- Commits — chore: configure DropDesk production deployment, chore: exclude local data and launch media from deployments, fix: allow the private Blob upload endpoint in the browser
+
+## Phase 10 — Launch pack prepared — 2026-12-04
+
+- Done — Recorded separate 16:9 and 4:5 tours in Chromium against the local production build. The wide cut uses side-by-side agency and client panes. The portrait cut stacks the panes. Both show the exact-version review conflict, the closed link and a listing read from the real ten-file ZIP. Each recording used a workspace created through sign-up. Verified zero demo workspaces remained.
+- Media — Both tours run 84 seconds at 60 fps. The wide video is 1920 × 1080 and the mobile video is 1080 × 1350. Inspected 84 frames per video, including the masked link, the returned file, the review conflict and the archive listing. The recorded sign-up uses example.com. The two photos in the demo archives are credited in the fixture folder.
+- Cover — Exported three Glow headline candidates in CoverLab. At Danial’s request, generated a new product-led composition in ChatGPT ImageGen and used the original agency and client screenshots in its two frames. Checked the 1920 × 1080 and 3840 × 2160 exports. Saved the agency and client screenshots, LinkedIn draft and attach instructions in the [launch pack](launch/README.md).
+- Verification — Re-recorded the tours after the layout and upload changes. The file-policy scene shows a file exceeding its slot limit and a successful replacement upload.
+
+## Follow-up — Layout and upload reliability — 2026-12-04
+
+- Layout — Replaced the full-height auth split with inset panels, softened the workspace navigation and removed the repeated vertical separators from request progress. Spaced the forms and client rows and added short transitions that respect reduced motion.
+- Slot uploads — Every file format now works within the slot’s configured size limit. The server validates the actual byte count and quota before storing the original as a private attachment. File signatures drive optional raster previews. The additive migration introduced generic metadata for unrecognized formats. Production template seeding and schema comparison passed.
+- Live defects — The browser’s connection policy blocked Vercel Blob. The first fixed build accepted a small file, then a 9 MB multipart upload exposed a second issue. Blob delivered a Brotli-compressed response without its original content length. The adapter now requests identity encoding and falls back to Blob metadata when the response lacks an original length.
+- Local checks — 38 unit tests, 37 integration tests, 12 Chromium and WebKit cases, lint, TypeScript and a production build passed. The integration run included the private Blob contract for a 9 MB compressible object. Regenerated the QA images at five widths.
+- Hosted checks — Release `4061905` passed the 87.4-second Chromium smoke. It accepted TXT and a 9 MB multipart BIN, rejected a file above the 10 MB slot limit, verified private URLs and attachment headers, downloaded the accepted ZIP, revoked the capability, deleted the test workspace and checked health and cron. Twelve additional Chromium and WebKit layout and reduced-motion checks passed across home, sign-in and sign-up at desktop and phone widths. [Live app](https://dropdesk-danialwajahat.vercel.app)
+
 ## Handover
 
 - Source — Private repository on main. [DropDesk](https://github.com/danial-001/dropdesk)
 - CI — Latest run and status on the workflow page. [GitHub Actions](https://github.com/danial-001/dropdesk/actions/workflows/ci.yml)
 - Local setup — Set NODE_OPTIONS to --use-system-ca on Windows, then follow the README to prepare .env. Run npm install, npm run db:up, npm run db:migrate, npm run db:seed and npm run dev.
 - Verification — The final local run passed 38 unit tests, 35 integration tests and 12 browser cases. The hosted Blob contract remained skipped.
-- Production — Phase 9 depends on the Neon connection URLs in the ignored .env.production.local, a signed-in Vercel CLI and Danial’s explicit go. The private Blob store is connected after Vercel project creation.
-- Launch files — Phase 10 creates both demo videos, the CoverLab cover and options, the screenshots and the LinkedIn draft after the production smoke test.
-- Unverified — Physical phone upload, screen reader behavior and the production private Blob path.
+- Production — The redeployed app passed the hosted upload journey. The Vercel project uses CLI source deployments until a Git link is available.
+- Launch files — The [launch pack](launch/README.md) contains the LinkedIn draft, cover and demo assets.
+- Unverified — Physical phone upload and screen reader behavior.
 - Possible v1.1 work — Email delivery and team invitations remain outside the v1 scope.

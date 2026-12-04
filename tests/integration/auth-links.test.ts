@@ -5,6 +5,7 @@ import { generateLinkToken, hashLinkToken } from '@/server/crypto/link-tokens';
 import type { MemberActor } from '@/server/policies';
 import { sessionActor, signIn, signUp } from '@/server/services/auth';
 import { createLink, currentLink, extendLink, resolve, revokeLink } from '@/server/services/links';
+import { deleteWorkspace, replaceWorkspace } from '@/server/services/purge';
 import {
   changeRequestStatus,
   createRequest,
@@ -115,6 +116,32 @@ describe('agency sign-in', () => {
       db.user.delete({ where: { id: actor.userId } }),
     ]);
     expect(await sessionActor(token)).toBeNull();
+  });
+
+  it('replaces an owner workspace while preserving credentials and retiring its links', async () => {
+    const credentials = { ...account(), workspace: 'Workspace to replace' };
+    const replacement = 'Replacement workspace';
+    const session = await signUp(credentials);
+    const actor = await sessionActor(session);
+    if (!actor) throw new Error('Could not establish test session.');
+    try {
+      const { id: requestId } = await createRequest(actor, request);
+      const { token } = await createLink(actor, requestId, 7);
+      await expect(replaceWorkspace(actor, 'Wrong name', replacement)).rejects.toMatchObject({ code: 'INVALID_INPUT' });
+      await expect(sessionActor(session)).resolves.toEqual(actor);
+
+      const workspaceId = await replaceWorkspace(actor, credentials.workspace, replacement);
+      expect(workspaceId).not.toBe(actor.workspaceId);
+      const current = { ...actor, workspaceId };
+      await expect(sessionActor(session)).resolves.toEqual(current);
+      await expect(signIn(credentials, ip()).then(sessionActor)).resolves.toEqual(current);
+      await expect(getRequest(current, requestId)).rejects.toMatchObject({ code: 'NOT_FOUND' });
+      await expect(resolve(token, ip())).rejects.toMatchObject({ code: 'LINK_CLOSED' });
+      await expect(getRequest(b, bRequest)).resolves.toMatchObject({ id: bRequest });
+    } finally {
+      const active = await sessionActor(session);
+      if (active) await deleteWorkspace(active, active.workspaceId === actor.workspaceId ? credentials.workspace : replacement);
+    }
   });
 });
 

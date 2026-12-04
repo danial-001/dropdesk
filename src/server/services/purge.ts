@@ -37,14 +37,23 @@ async function requestKeys(tx: Prisma.TransactionClient, workspaceId: string, re
 }
 
 export async function deleteWorkspace(actor: Actor, input: unknown, files: FileStorage = storage) {
+  await purgeWorkspace(actor, input, files);
+}
+
+export async function replaceWorkspace(actor: Actor, confirmation: unknown, name: unknown, files: FileStorage = storage) {
+  return purgeWorkspace(actor, confirmation, files, { name });
+}
+
+async function purgeWorkspace(actor: Actor, input: unknown, files: FileStorage, replacement?: { name: unknown }) {
   memberOnly(actor);
   assertCan(actor, 'workspace:write', { workspaceId: actor.workspaceId });
   const confirmation = parse(z.string().min(1).max(80), input);
-  const removed = await db.$transaction(
+  const replacementName = replacement && parse(z.string().trim().min(1).max(80), replacement.name);
+  const { queued, workspaceId } = await db.$transaction(
     async (tx) => {
       await lockWorkspace(tx, actor.workspaceId);
       const workspace = await tx.workspace.findFirst({
-        where: { id: actor.workspaceId, memberships: { some: { userId: actor.userId } } },
+        where: { id: actor.workspaceId, memberships: { some: { userId: actor.userId, role: 'OWNER' } } },
         select: { name: true, logoKey: true },
       });
       if (!workspace) throw new DomainError('NOT_FOUND');
@@ -75,12 +84,23 @@ export async function deleteWorkspace(actor: Actor, input: unknown, files: FileS
       });
       await tx.fileVersion.deleteMany({ where: { slot: scope } });
       await tx.workspace.delete({ where: { id: actor.workspaceId } });
+      if (replacementName) {
+        const replacement = await tx.workspace.create({
+          data: {
+            name: replacementName,
+            memberships: { create: { userId: actor.userId, role: 'OWNER' } },
+          },
+          select: { id: true },
+        });
+        return { queued, workspaceId: replacement.id };
+      }
       await tx.user.deleteMany({ where: { id: actor.userId, memberships: { none: {} } } });
-      return queued;
+      return { queued, workspaceId: actor.workspaceId };
     },
     { timeout: 60_000 },
   );
-  await removeQueued(files, removed);
+  await removeQueued(files, queued);
+  return workspaceId;
 }
 
 async function expireLinks(now: Date) {

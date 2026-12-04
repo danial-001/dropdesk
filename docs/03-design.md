@@ -20,7 +20,7 @@ The target is the brand image. Reproduce its layout and feel; refine, never gene
 
 Every state = colour + icon + word. Body text and state words must reach WCAG AA (4.5:1); icons and borders 3:1.
 
-**Typography:** Bricolage Grotesque 700/800 for page titles, numbers and the wordmark (tight tracking); Figtree 400–700 for UI and body; JetBrains Mono for link codes, file sizes and file names in metadata. Type scale: 40/28/20/16/13.
+**Typography:** Bricolage Grotesque for page titles, numbers and the wordmark. Use 740 for titles, 720 for section headings and 800 for the wordmark. Figtree 400–700 for UI and body. JetBrains Mono for link codes, file sizes and file metadata. Desktop page titles top out at 34 px and section headings sit at 19 px.
 
 **Logo:** the "drop over an open tray" mark (see the image and `brand/superseded-v0-tangerine/brand-board.html` for SVG construction: a drop above a U-shaped tray, 17/64 tile radius). Recolour: lime drop, white or navy tray; wordmark "drop" + "desk", lowercase Bricolage 800, "desk" in lime on navy and navy-700 on light backgrounds. Build `public/brand/` SVGs: mark, mark-on-tile, lockup light, lockup dark, favicon set, `apple-touch-icon`, Open Graph image 1200×630.
 
@@ -30,7 +30,8 @@ Every state = colour + icon + word. Body text and state words must reach WCAG AA
 - **Request detail:** exactly the brand image: title + subtitle, "Share request ↗" navy button and "…" menu; a summary strip "7 of 10 received" + 10-segment bar + counts + "🔒 Link expires in 5 days"; tabs with counts; grid/list toggle; slot cards (thumbnail area, label, file name in small text, state row) and dashed empty cards for Missing slots; the selected card gets a lime-tinted border. Right side panel (≥ 1280 px, otherwise a sheet): title, file name, large preview, the note box, **Request changes** (outline) and **Accept file** (lime, full width), version list.
 - **Client page `/r/[token]`:** header band in the client's brand colour with their logo and name ("Café Lumen"), "Upload your files", greeting with the remaining count, slot rows (type icon · label · hint · file name or **Upload** button in the brand colour · green check when accepted, note shown for Needs changes), footer "🔒 Secure link" and "powered by dropdesk". Mobile-first: one column at 360 px, large touch targets, upload works from the phone's file picker and camera roll.
 - **Brand colour handling:** compute the readable text colour (white or navy) for the client's colour; if neither reaches 4.5:1, darken the colour for the header and tell the agency in the form ("We'll use a slightly darker green so text stays readable").
-- **Overview, Requests list, Files, Brand kits, Settings, Sign in, Sign up, closed/expired link page, 404:** same system. Sign-in page uses the navy left panel with "Every file. One clear place." and the logo, form on the right.
+- **Public home:** an original studio photograph fills the left half of `/` on desktop. Sign-in and account creation share one borderless form on the right. At 760 px and below the image becomes a short band above the form. The old sign-in and sign-up links redirect to the equivalent home view.
+- **Overview, Requests list, Files, Brand kits and Settings:** use compact heading and metric styles, flat rows and horizontal separators. Show each client logo on its request row when available. Keep the closed link and error pages in the same type and color system.
 - **Motion:** 150–200 ms ease-out; upload progress bars; slot card state change does a short check-mark draw. Respect `prefers-reduced-motion`.
 - **Copy and voice:** friendly, specific, short, like a good project manager. No exclamation marks, no "Oops", no error codes in the UI.
 

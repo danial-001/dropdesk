@@ -14,7 +14,7 @@ export const getMember = cache(async () => sessionActor((await cookies()).get(se
 
 export async function requireMember() {
   const actor = await getMember();
-  if (!actor) redirect('/login');
+  if (!actor) redirect('/');
   return actor;
 }
 

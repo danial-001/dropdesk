@@ -58,7 +58,7 @@ export function RequestEditor({ requestId = null, initial = blankValues, templat
     <h1>{requestId ? 'Edit request' : 'New request'}</h1>
     <ActionForm className="stack" action={submitRequest.bind(null, requestId)} button={requestId ? 'Save changes' : 'Create request'}>
       <input type="hidden" name="request" value={JSON.stringify(payload)}/>
-      <section className="surface section fields stack">
+      <section className="section fields stack">
         <h2>Request details</h2>
         {!requestId && <label>Start from a brand kit<select value={template} onChange={(event) => selectTemplate(event.target.value)}>
           <option value="">Blank request</option>{templates.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
@@ -71,7 +71,7 @@ export function RequestEditor({ requestId = null, initial = blankValues, templat
         <label>Due date<input type="date" value={values.dueDate} onChange={(event) => field('dueDate', event.target.value)}/></label>
         <label>Message to your client<textarea value={values.message} onChange={(event) => field('message', event.target.value)} rows={3} maxLength={1600}/></label>
       </section>
-      <section className="surface section fields stack">
+      <section className="section fields stack">
         <h2>Client brand</h2>
         <div className="form-grid">
           <label>Brand colour<div className="color-field"><input type="color" value={values.brandColor} onChange={(event) => field('brandColor', event.target.value.toUpperCase())}/><span>{values.brandColor}</span></div></label>
@@ -81,7 +81,7 @@ export function RequestEditor({ requestId = null, initial = blankValues, templat
         <div className="color-preview" style={{ backgroundColor: brand.background, color: brand.foreground }}>{values.clientName || 'Client name'}</div>
         {brand.darkened && <p className="muted">We’ll use a slightly darker colour so text stays readable.</p>}
       </section>
-      <section className="surface section stack">
+      <section className="section stack">
         <div className="page-heading"><div><h2>File slots</h2><p>Any format can be uploaded. Set a size limit for each slot.</p></div><button type="button" className="button secondary" disabled={slots.length >= 30}
           onClick={() => setSlots((previous) => [...previous, { ...blankSlot(), key: String(nextKey.current++) }])}><Plus size={17}/> Add slot</button></div>
         <ol className="slot-edit-list">{slots.map((slot, index) => <li key={slot.key}

@@ -28,12 +28,12 @@ export default async function Files({ searchParams }: { searchParams: Promise<{ 
       </select></label>
       <button className="button secondary"><Search size={17}/> Search</button>
     </form>
-    {files.length ? <ul className="request-list">{files.map((file) => file.currentVersion && <li className="surface file-row" key={file.id}>
+    {files.length ? <ul className="request-list">{files.map((file) => file.currentVersion && <li className="file-row" key={file.id}>
       <div><Link href={`/requests/${file.requestId}?review=${file.id}`}><strong>{file.currentVersion.originalName}</strong></Link>
         <p>{file.label} · {file.request.clientName}</p></div>
       <span className="file-metadata">{fileTypeLabel(file.currentVersion.detectedType)} · {formatBytes(file.currentVersion.bytes)}</span>
       <State state={file.state}/>
       <a href={`/api/files/${file.currentVersion.id}`} className="icon-button" aria-label={`Download ${file.currentVersion.originalName}`}><Download size={19}/></a>
-    </li>)}</ul> : <section className="surface empty-state"><FileSearch size={30}/><h2>No files found</h2><p>Files appear here after they’re uploaded to a request.</p></section>}
+    </li>)}</ul> : <section className="empty-state"><FileSearch size={30}/><h2>No files found</h2><p>Files appear here after they’re uploaded to a request.</p></section>}
   </div>;
 }

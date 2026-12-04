@@ -99,6 +99,13 @@
 - Local checks — 38 unit tests, 37 integration tests, 12 Chromium and WebKit cases, lint, TypeScript and a production build passed. The integration run included the private Blob contract for a 9 MB compressible object. Regenerated the QA images at five widths.
 - Hosted checks — Release `4061905` passed the 87.4-second Chromium smoke. It accepted TXT and a 9 MB multipart BIN, rejected a file above the 10 MB slot limit, verified private URLs and attachment headers, downloaded the accepted ZIP, revoked the capability, deleted the test workspace and checked health and cron. Twelve additional Chromium and WebKit layout and reduced-motion checks passed across home, sign-in and sign-up at desktop and phone widths. [Live app](https://dropdesk-danialwajahat.vercel.app)
 
+## Follow-up — Unified home and compact workspace — 2026-12-04
+
+- Unified sign-in and account creation on the public home page. The desktop hero uses an original ImageGen studio photograph, and the photo becomes a shallow band on phones. Existing auth links redirect to the matching home view.
+- Tightened the typography, sidebar, forms and review screens. Replaced repeated boxes with horizontal separators in workspace lists and the client portal. Added client logo thumbnails to Requests through the existing authenticated logo route.
+- Added a workspace replacement service that keeps the existing owner's user record when recreating their workspace. An integration test verifies the old link closes, the other tenant remains accessible and the original credentials and session open the new workspace.
+- Verified the image split and mobile stacking at 1440, 760 and 360 px and checked both auth views with axe. The production smoke now checks image loading and the two home views as well as the upload journey.
+
 ## Handover
 
 - Source — Private repository on main. [DropDesk](https://github.com/danial-001/dropdesk)

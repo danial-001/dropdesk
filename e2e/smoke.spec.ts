@@ -52,10 +52,14 @@ test('production upload stays private and workspace deletion purges the objects'
       await client.setViewportSize({ width, height: 844 });
       await client.goto('/');
       await expect(client.getByRole('heading', { name: 'Sign in', exact: true })).toBeVisible();
+      await expect.poll(() => client.locator('.auth-image img').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
       await expectNoHorizontalOverflow(client);
-      await client.goto('/signup');
+      await client.getByRole('link', { name: 'Create account' }).click();
+      await expect(client).toHaveURL('/?mode=signup');
       await expect(client.getByRole('heading', { name: 'Create your workspace', exact: true })).toBeVisible();
       await expectNoHorizontalOverflow(client);
+      await client.getByRole('link', { name: 'Sign in', exact: true }).click();
+      await expect(client).toHaveURL('/');
     }
     await signUp(page, { workspace, email: `smoke-${randomUUID()}@example.com`, name: 'Deployment smoke' });
     signedUp = true;

@@ -19,10 +19,10 @@ export default async function Overview() {
   return <div className="page-content stack">
     <div className="page-heading"><h1>Overview</h1><Link href="/requests/new" className="button primary"><Plus size={18}/> New request</Link></div>
     <div className="stat-grid">{stats.map(({ icon: Icon, label, count }) =>
-      <section className="surface stat" key={label}><span className="stat-icon"><Icon size={22}/></span><strong>{count}</strong><h2>{label}</h2></section>
+      <section className="stat" key={label}><span className="stat-icon"><Icon size={22}/></span><strong>{count}</strong><h2>{label}</h2></section>
     )}</div>
     <div className="overview-grid">
-      <section className="surface section"><h2>Needs your attention</h2>
+      <section className="section"><h2>Needs your attention</h2>
         {data.attention.length ? <ul className="request-shortlist">{data.attention.map((request) => <li key={request.id}>
           <Link href={`/requests/${request.id}`}>
             <strong>{request.title}</strong><span>{request.clientName}{request.dueAt ? ` · Due ${dateLabel(request.dueAt, 'UTC')}` : ''}</span>
@@ -30,7 +30,7 @@ export default async function Overview() {
           </Link>
         </li>)}</ul> : <div className="empty-inline"><p>You’re all caught up.</p><Link href="/requests">View requests</Link></div>}
       </section>
-      <section className="surface section"><h2>Recent activity</h2><ActivityList entries={data.activity} timeZone={env.DISPLAY_TIMEZONE}/></section>
+      <section className="section"><h2>Recent activity</h2><ActivityList entries={data.activity} timeZone={env.DISPLAY_TIMEZONE}/></section>
     </div>
   </div>;
 }

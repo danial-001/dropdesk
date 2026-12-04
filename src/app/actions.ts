@@ -49,7 +49,7 @@ export async function authenticate(
 
 export async function signOut() {
   (await cookies()).delete(sessionCookie);
-  redirect('/login');
+  redirect('/');
 }
 
 function selectedFile(form: FormData, key: string) {

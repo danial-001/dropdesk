@@ -10,6 +10,6 @@ export default async function Activity() {
   const entries = await listActivity(actor);
   return <div className="page-content stack">
     <div className="page-heading"><h1>Activity</h1><form action={clearUnread}><button className="button secondary">Mark all as read</button></form></div>
-    <section className="surface section"><ActivityList entries={entries} timeZone={env.DISPLAY_TIMEZONE}/></section>
+    <section className="section"><ActivityList entries={entries} timeZone={env.DISPLAY_TIMEZONE}/></section>
   </div>;
 }

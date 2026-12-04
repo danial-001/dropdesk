@@ -1,4 +1,5 @@
 import { Folder, LockKeyhole, Plus, Search } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { Segments } from '@/components/slot-visuals';
 import { dateLabel, expiryText } from '@/domain/dates';
@@ -32,13 +33,15 @@ export default async function Requests({ searchParams }: { searchParams: Promise
     {requests.length ? <ul className="request-list">{requests.map((request) => {
       const total = progress(request.slots);
       const link = request.links[0];
-      return <li key={request.id} className="surface request-row">
-        <span className="request-icon"><Folder size={23}/></span>
+      return <li key={request.id} className="request-row">
+        <span className="request-icon">{request.clientLogoKey
+          ? <Image src={`/api/logo/${request.id}`} alt="" width={36} height={36} unoptimized/>
+          : <Folder size={20} aria-hidden="true"/>}</span>
         <div><Link href={`/requests/${request.id}`}><strong>{request.title}</strong></Link><p>{request.clientName}</p></div>
         <div className="request-progress"><Segments slots={request.slots} compact/><small>{total.received} of {total.total} received</small></div>
         <div className="request-due">{request.dueAt ? `Due ${dateLabel(request.dueAt, 'UTC')}` : 'No due date'}</div>
         <span className="link-state"><LockKeyhole size={16}/>{link ? expiryText(link.expiresAt, now, env.DISPLAY_TIMEZONE) : 'No active link'}</span>
       </li>;
-    })}</ul> : <section className="surface empty-state"><Folder size={30}/><h2>{search ? 'No matching requests' : `No ${status.toLowerCase()} requests yet`}</h2><p>{search ? 'Try another client name or request title.' : 'Requests appear here as you collect files.'}</p></section>}
+    })}</ul> : <section className="empty-state"><Folder size={30}/><h2>{search ? 'No matching requests' : `No ${status.toLowerCase()} requests yet`}</h2><p>{search ? 'Try another client name or request title.' : 'Requests appear here as you collect files.'}</p></section>}
   </div>;
 }

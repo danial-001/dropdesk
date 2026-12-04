@@ -10,6 +10,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, useTransition } from
 import { submitReview } from '@/app/actions';
 import { dateLabel } from '@/domain/dates';
 import { formatBytes } from '@/domain/limits';
+import { fileTypeLabel } from '@/domain/slots';
 import type { FileType, SlotKind, SlotState } from '@/domain/slots';
 import { KindIcon, State } from './slot-visuals';
 
@@ -106,7 +107,7 @@ export function ReviewPanel({ slot, versions, close, navigate, timeZone, contact
       <div className="review-preview">{version.thumbnail
         ? <Image src={`/api/thumbs/${version.id}`} width={480} height={360} alt={`Preview of ${slot.label}`} unoptimized/>
         : <KindIcon kind={slot.kind} size={84}/>}</div>
-      <div className="review-meta"><span>{version.detectedType} · {formatBytes(version.bytes)}{version.width && version.height ? ` · ${version.width} × ${version.height}` : ''}</span>
+      <div className="review-meta"><span>{fileTypeLabel(version.detectedType)} · {formatBytes(version.bytes)}{version.width && version.height ? ` · ${version.width} × ${version.height}` : ''}</span>
         <a className="icon-button" href={`/api/files/${version.id}`} aria-label="Download this version"><Download size={18}/></a></div>
       <State state={slot.state}/>
       {slot.changeNote && <div className="review-note"><MessageSquare size={17}/><p>{slot.changeNote}</p></div>}

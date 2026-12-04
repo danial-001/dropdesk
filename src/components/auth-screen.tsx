@@ -9,10 +9,8 @@ export function AuthScreen({ mode }: { mode: 'login' | 'signup' }) {
     <section className="auth-brand" aria-label="DropDesk">
       <Wordmark light />
       <div className="auth-tagline">
-        <p className="brand-heading">Every file.<br/>One clear<br/>place.</p>
-        <p>A calmer handoff for creative teams.</p>
-        <span className="lime-rule"/>
-        <p>Collect / Review / Deliver</p>
+        <p className="brand-heading">Every file.<br/>One clear place.</p>
+        <p>Collect client files through one private link.</p>
       </div>
     </section>
     <section className="auth-main">

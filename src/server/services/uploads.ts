@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { Prisma } from '@/generated/prisma/client';
 import { DomainError } from '@/domain/errors';
 import { assertQuota, formatBytes, MiB } from '@/domain/limits';
-import { transition, type FileType } from '@/domain/slots';
+import { fileTypes, transition } from '@/domain/slots';
 import { idInput, parse } from '@/domain/validation';
 import { env } from '@/lib/env';
 import { hashLinkToken, tokenInput } from '@/server/crypto/link-tokens';
@@ -145,14 +145,6 @@ export async function authorizeBlobUpload(actor: Actor, inputId: unknown, pathna
   });
 }
 
-const descriptions: Partial<Record<FileType, string>> = { PNG: 'a PNG image', JPEG: 'a JPEG image', WEBP: 'a WebP image', PDF: 'a PDF', ZIP: 'a ZIP archive' };
-
-function assertType(detected: FileType | null, allowed: readonly FileType[]): asserts detected is FileType {
-  if (detected && allowed.includes(detected)) return;
-  const found = detected ? `That file is ${descriptions[detected] ?? detected}.` : 'We couldn’t read that file type.';
-  throw new DomainError('FILE_TYPE', `${found} This slot needs ${allowed.join(' or ')}.`);
-}
-
 async function removeQuietly(files: FileStorage, key: string) {
   try {
     await files.remove(key);
@@ -206,8 +198,7 @@ export async function finalizeUpload(
       }
       const bytes = await readBytes(object.stream, slot.maxBytes);
       if (bytes.length !== pending.declaredBytes) throw new DomainError('FILE_SIZE');
-      const detected = await sniff(bytes, slot.allowedTypes);
-      assertType(detected, slot.allowedTypes);
+      const detected = await sniff(bytes, fileTypes) ?? 'OTHER';
       const preview = await rasterPreview(bytes, detected);
       await enforceQuota(tx, actor.workspaceId, bytes.length + (preview?.webp.length ?? 0));
       const count = await tx.fileVersion.aggregate({ where: { slotId: slot.id }, _max: { number: true } });
@@ -225,7 +216,7 @@ export async function finalizeUpload(
 
       const version = await tx.fileVersion.create({ data: {
         id, slotId: slot.id, number, storageKey: key, thumbnailKey, thumbnailBytes: preview?.webp.length ?? 0,
-        originalName: pending.declaredName, cleanName: cleanFileName(slot.label, detected),
+        originalName: pending.declaredName, cleanName: cleanFileName(slot.label, detected, pending.declaredName),
         detectedType: detected, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex'),
         width: preview?.width, height: preview?.height,
         uploadedVia: actor.kind === 'link' ? 'LINK' : 'MEMBER',

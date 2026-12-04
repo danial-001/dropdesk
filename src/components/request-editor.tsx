@@ -17,7 +17,7 @@ type Values = {
 };
 type Template = { id: string; name: string; slots: SlotInput[] };
 
-const blankSlot = (): EditorSlot => ({ label: '', hint: '', kind: 'LOGO', allowedTypes: ['SVG', 'PDF'], maxBytes: 10 * MiB, required: true });
+const blankSlot = (): EditorSlot => ({ label: '', hint: '', kind: 'LOGO', maxBytes: 10 * MiB, required: true });
 const blankValues = { title: '', clientName: '', contactName: '', message: '', brandColor: '#0E5552', dueDate: '', slots: [blankSlot()] };
 
 export function RequestEditor({ requestId = null, initial = blankValues, templates = [], templateId = '', hasLogo = false }: {
@@ -51,7 +51,7 @@ export function RequestEditor({ requestId = null, initial = blankValues, templat
   }
   const payload = { ...values, slots: slots.map((slot) => ({
     id: slot.id, label: slot.label, hint: slot.hint, kind: slot.kind,
-    allowedTypes: slot.allowedTypes, maxBytes: slot.maxBytes, required: slot.required,
+    maxBytes: slot.maxBytes, required: slot.required,
   })) };
   return <div className="page-content editor">
     <Link href={requestId ? `/requests/${requestId}` : '/requests'} className="back-link"><ArrowLeft size={17}/> {requestId ? 'Back to request' : 'All requests'}</Link>
@@ -82,7 +82,7 @@ export function RequestEditor({ requestId = null, initial = blankValues, templat
         {brand.darkened && <p className="muted">We’ll use a slightly darker colour so text stays readable.</p>}
       </section>
       <section className="surface section stack">
-        <div className="page-heading"><h2>File slots</h2><button type="button" className="button secondary" disabled={slots.length >= 30}
+        <div className="page-heading"><div><h2>File slots</h2><p>Any format can be uploaded. Set a size limit for each slot.</p></div><button type="button" className="button secondary" disabled={slots.length >= 30}
           onClick={() => setSlots((previous) => [...previous, { ...blankSlot(), key: String(nextKey.current++) }])}><Plus size={17}/> Add slot</button></div>
         <ol className="slot-edit-list">{slots.map((slot, index) => <li key={slot.key}
           onDragOver={(event) => event.preventDefault()}
@@ -104,20 +104,13 @@ export function RequestEditor({ requestId = null, initial = blankValues, templat
           <div className="fields form-grid">
             <label>Slot label<input value={slot.label} onChange={(event) => update(index, { label: event.target.value })} required maxLength={80}/></label>
             <label>Hint<input value={slot.hint} onChange={(event) => update(index, { hint: event.target.value })} maxLength={240}/></label>
-            <label>File kind<select value={slot.kind} disabled={slot.locked} onChange={(event) => {
+            <label>File category<select value={slot.kind} onChange={(event) => {
               const kind = event.target.value as SlotInput['kind'];
-              update(index, { kind, allowedTypes: [...kindInfo[kind].types], maxBytes: kindInfo[kind].limit });
+              update(index, { kind });
             }}>{kinds.map((kind) => <option key={kind} value={kind}>{kindInfo[kind].label}</option>)}</select></label>
             <label>Size limit (MB)<input type="number" value={slot.maxBytes / MiB || ''} min={0.1} max={50} step="any" disabled={slot.locked} required
               onChange={(event) => update(index, { maxBytes: Math.round(Number(event.target.value) * MiB) })}/></label>
           </div>
-          <fieldset className="types" disabled={slot.locked}>
-            <legend>Allowed file types</legend>
-            {kindInfo[slot.kind].types.map((type) => <label key={type} className="check-label">
-              <input type="checkbox" checked={slot.allowedTypes.includes(type)} onChange={(event) => update(index, {
-                allowedTypes: event.target.checked ? [...slot.allowedTypes, type] : slot.allowedTypes.filter((entry) => entry !== type),
-              })}/>{type}</label>)}
-          </fieldset>
           <label className="check-label"><input type="checkbox" checked={slot.required} onChange={(event) => update(index, { required: event.target.checked })}/> Required</label>
         </li>)}</ol>
       </section>

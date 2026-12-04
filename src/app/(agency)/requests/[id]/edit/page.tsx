@@ -10,8 +10,8 @@ export default async function EditRequest({ params }: { params: Promise<{ id: st
   return <RequestEditor requestId={id} hasLogo={!!request.clientLogoKey} initial={{
     title: request.title, clientName: request.clientName, contactName: request.contactName,
     message: request.message, brandColor: request.brandColor, dueDate: request.dueAt?.toISOString().slice(0, 10) ?? '',
-    slots: request.slots.map(({ id, label, hint, kind, allowedTypes, maxBytes, required, state }) => ({
-      id, label, hint, kind, allowedTypes, maxBytes, required, locked: state !== 'MISSING',
+    slots: request.slots.map(({ id, label, hint, kind, maxBytes, required, state }) => ({
+      id, label, hint, kind, maxBytes, required, locked: state !== 'MISSING',
     })),
   }}/>;
 }

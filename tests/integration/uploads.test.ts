@@ -160,10 +160,10 @@ describe('file lifecycle', () => {
     await expect(thumbnail(link, version.id, files)).rejects.toMatchObject({ code: 'LINK_CLOSED' });
   });
 
-  it('rejects a renamed PNG and unsafe SVG without leaving files or activity', async () => {
+  it('keeps arbitrary originals private and previews only recognized safe images', async () => {
     const { request, link } = await place({
       ...content,
-      slots: [slotInput, { ...slotInput, allowedTypes: ['PDF'] }],
+      slots: [slotInput, { ...slotInput, kind: 'DOCUMENT' }],
     });
     const png = await sharp(data).png().toBuffer();
     for (const [index, payload] of [
@@ -176,12 +176,16 @@ describe('file lifecycle', () => {
         payload,
         index ? 'contract.pdf' : 'logo.svg',
       );
-      await expect(finalizeUpload(link, pending, files)).rejects.toMatchObject({
-        code: 'FILE_TYPE',
-      });
+      const version = await finalizeUpload(link, pending, files);
+      expect(version.detectedType).toBe(index ? 'PNG' : 'OTHER');
+      const original = await originalFile(owner, version.id, files);
+      expect(new Uint8Array(await new Response(original.stream).arrayBuffer())).toEqual(new Uint8Array(payload));
+      expect(original.headers).toMatchObject({ 'Content-Type': 'application/octet-stream', 'X-Content-Type-Options': 'nosniff' });
+      expect(original.headers['Content-Disposition']).toMatch(/^attachment;/);
+      if (!index) await expect(thumbnail(link, version.id, files)).rejects.toMatchObject({ code: 'NOT_FOUND' });
     }
-    expect(await db.fileVersion.count({ where: { slot: { requestId: request.id } } })).toBe(0);
-    expect(await db.activity.count({ where: { requestId: request.id, type: 'UPLOADED' } })).toBe(0);
+    expect(await db.fileVersion.count({ where: { slot: { requestId: request.id } } })).toBe(2);
+    expect(await db.activity.count({ where: { requestId: request.id, type: 'UPLOADED' } })).toBe(2);
     expect(await Array.fromAsync(files.list(`quarantine/${request.id}/`))).toEqual([]);
   });
 

@@ -29,7 +29,7 @@ export default async function ClientPage({ params }: { params: Promise<{ token: 
   return <ClientPortal token={token} name={request.clientName} contact={request.contactName}
     message={request.message} logo={!!request.clientLogoKey} colour={readableBrand(request.brandColor)}
     expiry={dateLabel(expires, env.DISPLAY_TIMEZONE)} due={request.dueAt ? dateLabel(request.dueAt, 'UTC') : null}
-    slots={request.slots.map(({ id, label, hint, kind, state, maxBytes, allowedTypes, required, changeNote, currentVersion }) => ({
-      id, label, hint, kind, state, maxBytes, allowedTypes, required, changeNote, filename: currentVersion?.originalName ?? null,
+    slots={request.slots.map(({ id, label, hint, kind, state, maxBytes, required, changeNote, currentVersion }) => ({
+      id, label, hint, kind, state, maxBytes, required, changeNote, filename: currentVersion?.originalName ?? null,
     }))}/>;
 }

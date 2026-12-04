@@ -12,9 +12,10 @@ export const fileTypes = [
   'SVG', 'PDF', 'EPS', 'AI', 'PNG', 'JPEG', 'WEBP', 'HEIF', 'DOCX', 'XLSX', 'PPTX',
   'WOFF2', 'WOFF', 'OTF', 'TTF', 'ZIP',
 ] as const;
-export type FileType = (typeof fileTypes)[number];
+export type KnownFileType = (typeof fileTypes)[number];
+export type FileType = KnownFileType | 'OTHER';
 
-export const kindInfo: Record<SlotKind, { label: string; types: readonly FileType[]; limit: number }> = {
+export const kindInfo: Record<SlotKind, { label: string; types: readonly KnownFileType[]; limit: number }> = {
   LOGO: { label: 'Logo / vector', types: ['SVG', 'PDF', 'EPS', 'AI'], limit: 10 * MiB },
   IMAGE: { label: 'Image', types: ['PNG', 'JPEG', 'WEBP', 'HEIF'], limit: 25 * MiB },
   DOCUMENT: { label: 'Document', types: ['PDF', 'DOCX', 'XLSX', 'PPTX'], limit: 25 * MiB },
@@ -27,15 +28,12 @@ export const slotInput = z.object({
   label: z.string().trim().min(1).max(80),
   hint: z.string().trim().max(240),
   kind: z.enum(kinds),
-  allowedTypes: z.array(z.enum(fileTypes)).min(1).max(fileTypes.length),
   maxBytes: z.number().int().min(1).max(50 * MiB),
   required: z.boolean(),
-}).refine(({ kind, allowedTypes }) =>
-  new Set(allowedTypes).size === allowedTypes.length &&
-  allowedTypes.every((type) => kindInfo[kind].types.includes(type)),
-  { message: 'Choose file types that match the slot kind', path: ['allowedTypes'] },
-);
+});
 export type SlotInput = z.infer<typeof slotInput>;
+
+export const fileTypeLabel = (type: FileType) => type === 'OTHER' ? 'File' : type;
 
 export function canUpload(state: SlotState) {
   return state !== 'ACCEPTED';

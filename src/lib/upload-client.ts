@@ -7,6 +7,11 @@ const target = z.discriminatedUnion('driver', [
 ]);
 const failure = z.object({ code: z.string(), message: z.string() });
 const fallback = 'The file couldn’t be uploaded. Try again.';
+const idleTimeoutMs = 60_000;
+
+export type UploadProgress =
+  | { phase: 'preparing' | 'finishing' }
+  | { phase: 'uploading'; percent: number };
 
 export class UploadError extends Error {
   constructor(readonly code: string, message: string) {
@@ -46,20 +51,41 @@ async function putLocal(url: string, file: File, signal: AbortSignal, progress: 
   });
 }
 
-export async function uploadFile(base: string, slotId: string, file: File, signal: AbortSignal, progress: (percent: number) => void) {
-  const destination = target.parse(await read(await fetch(base, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, signal,
-    body: JSON.stringify({ slotId, name: file.name, bytes: file.size }),
-  })));
-  const url = `${base}/${destination.id}`;
-  if (destination.driver === 'local') {
-    await putLocal(`${url}?sig=${destination.signature}`, file, signal, progress);
-  } else {
-    await upload(destination.pathname, file, {
-      access: 'private', contentType: 'application/octet-stream',
-      handleUploadUrl: `${url}/token`, abortSignal: signal,
-      multipart: file.size > 8 * 1024 * 1024, onUploadProgress: ({ percentage }) => progress(percentage),
-    });
+export async function uploadFile(base: string, slotId: string, file: File, signal: AbortSignal, progress: (event: UploadProgress) => void) {
+  const transfer = new AbortController();
+  const abort = () => transfer.abort(signal.reason);
+  const timeout = new UploadError('UPLOAD_TIMEOUT', 'The upload stopped responding. Try again.');
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  function update(event: UploadProgress) {
+    clearTimeout(timer);
+    timer = setTimeout(() => transfer.abort(timeout), event.phase === 'finishing' ? 125_000 : idleTimeoutMs);
+    progress(event);
   }
-  return read(await fetch(`${url}/finalize`, { method: 'POST', signal }));
+  const sent = (percent: number) => update({ phase: 'uploading', percent: Math.min(99, Math.max(0, Math.round(percent))) });
+  signal.throwIfAborted();
+  signal.addEventListener('abort', abort, { once: true });
+  try {
+    update({ phase: 'preparing' });
+    const destination = target.parse(await read(await fetch(base, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: transfer.signal,
+      body: JSON.stringify({ slotId, name: file.name, bytes: file.size }),
+    })));
+    const url = `${base}/${destination.id}`;
+    if (destination.driver === 'local') {
+      await putLocal(`${url}?sig=${destination.signature}`, file, transfer.signal, sent);
+    } else {
+      await upload(destination.pathname, file, {
+        access: 'private', contentType: 'application/octet-stream',
+        handleUploadUrl: `${url}/token`, abortSignal: transfer.signal,
+        multipart: file.size > 8 * 1024 * 1024, onUploadProgress: ({ percentage }) => sent(percentage),
+      });
+    }
+    update({ phase: 'finishing' });
+    return await read(await fetch(`${url}/finalize`, { method: 'POST', signal: transfer.signal }));
+  } catch (error) {
+    throw transfer.signal.aborted ? transfer.signal.reason : error;
+  } finally {
+    clearTimeout(timer);
+    signal.removeEventListener('abort', abort);
+  }
 }

@@ -2,8 +2,8 @@ import type { SlotKind, SlotInput } from '@/domain/slots';
 import { kindInfo } from '@/domain/slots';
 import { db } from '@/server/db/client';
 
-function slot(label: string, kind: SlotKind, hint: string, required = true, allowedTypes = kindInfo[kind].types): Omit<SlotInput, 'id'> {
-  return { label, kind, hint, required, maxBytes: kindInfo[kind].limit, allowedTypes: [...allowedTypes] };
+function slot(label: string, kind: SlotKind, hint: string, required = true): Omit<SlotInput, 'id'> {
+  return { label, kind, hint, required, maxBytes: kindInfo[kind].limit };
 }
 
 const templates = [
@@ -12,16 +12,16 @@ const templates = [
     name: 'Brand kit',
     description: 'Logos, guidelines, photos and handoff files for a new brand.',
     slots: [
-      slot('Primary logo', 'LOGO', 'Vector logo in SVG or PDF.', true, ['SVG', 'PDF']),
+      slot('Primary logo', 'LOGO', 'The main version of your logo.'),
       slot('Brand font', 'FONT', 'Web or desktop font file.'),
-      slot('Signed contract', 'DOCUMENT', 'One signed PDF.', true, ['PDF']),
-      slot('Colour guide', 'DOCUMENT', 'Brand colours as a PDF.', true, ['PDF']),
-      slot('Product photos', 'ARCHIVE', 'Product photos in one ZIP.'),
-      slot('Logo variant', 'LOGO', 'Monochrome or alternate logo.', true, ['SVG', 'PDF']),
-      slot('Brand guide', 'DOCUMENT', 'Complete guidelines in a PDF.', true, ['PDF']),
-      slot('Copy deck', 'DOCUMENT', 'Approved copy in DOCX or PDF.', true, ['DOCX', 'PDF']),
-      slot('Team photos', 'ARCHIVE', 'Team photographs in one ZIP.', false),
-      slot('Icon set', 'LOGO', 'Vector icons as an SVG.', false, ['SVG']),
+      slot('Signed contract', 'DOCUMENT', 'The signed project agreement.'),
+      slot('Colour guide', 'DOCUMENT', 'Your brand colours and their values.'),
+      slot('Product photos', 'ARCHIVE', 'Photos of your products.'),
+      slot('Logo variant', 'LOGO', 'Monochrome or alternate logo.'),
+      slot('Brand guide', 'DOCUMENT', 'Your complete brand guidelines.'),
+      slot('Copy deck', 'DOCUMENT', 'Approved copy for the project.'),
+      slot('Team photos', 'ARCHIVE', 'Photos of your team.', false),
+      slot('Icon set', 'LOGO', 'The icons used in your brand.', false),
     ],
   },
   {
@@ -29,7 +29,7 @@ const templates = [
     name: 'Website launch',
     description: 'Content and assets to prepare a new website.',
     slots: [
-      slot('Website logo', 'LOGO', 'Vector logo in SVG.'),
+      slot('Website logo', 'LOGO', 'Logo for the website.'),
       slot('Homepage image', 'IMAGE', 'Full-resolution image for the homepage.'),
       slot('Page copy', 'DOCUMENT', 'Approved copy for each page.'),
       slot('Web font', 'FONT', 'Font file licensed for the web.', false),
@@ -43,7 +43,7 @@ const templates = [
       slot('Event brief', 'DOCUMENT', 'Location, contact and schedule.'),
       slot('Shot list', 'DOCUMENT', 'Required people and moments.'),
       slot('Reference image', 'IMAGE', 'One reference for the requested style.', false),
-      slot('Signed agreement', 'DOCUMENT', 'One signed PDF.', true, ['PDF']),
+      slot('Signed agreement', 'DOCUMENT', 'The signed event agreement.'),
     ],
   },
 ];

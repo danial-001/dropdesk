@@ -20,8 +20,10 @@ describe('slot decisions', () => {
       received: 2, total: 3, UPLOADED: 0, ACCEPTED: 1, NEEDS_CHANGES: 1, MISSING: 1,
     });
   });
-  it('rejects files outside the configured kind', () => {
-    expect(slotInput.safeParse({ label: 'Contract', hint: '', kind: 'DOCUMENT', allowedTypes: ['PNG'], maxBytes: MiB, required: true }).success).toBe(false);
+  it('validates slot size independently of category', () => {
+    const slot = { label: 'Contract', hint: '', kind: 'DOCUMENT', maxBytes: MiB, required: true };
+    expect(slotInput.safeParse(slot).success).toBe(true);
+    expect(slotInput.safeParse({ ...slot, maxBytes: 50 * MiB + 1 }).success).toBe(false);
   });
 });
 

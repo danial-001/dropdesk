@@ -31,7 +31,7 @@ npm run storage:sweep    # deletes stale quarantine uploads and expired demo fil
 - Every service takes an `actor` (a signed-in member, or a validated share-link capability) and checks a policy first. Hiding a button is not authorization.
 - Tenant isolation: every query is scoped by `workspaceId`. Another workspace's resource returns `NOT_FOUND`, never `FORBIDDEN`.
 - Share-link tokens: 256-bit random, stored as a SHA-256 hash for lookup plus AES-256-GCM ciphertext (key `LINK_TOKEN_KEY`) so the owner can copy it again. Never log or store a raw token anywhere else.
-- Files: allow-list by **magic bytes**, never by extension or browser MIME. Originals are private and only ever served as `Content-Disposition: attachment` with `X-Content-Type-Options: nosniff`. Never render an uploaded SVG, PDF or HTML inline; previews are server-generated raster thumbnails.
+- Files: every request slot accepts arbitrary formats within its size limit. Inspect **magic bytes** for metadata and safe, optional raster previews. Originals are private and only ever served as `Content-Disposition: attachment` with `X-Content-Type-Options: nosniff`. Never render an uploaded SVG, PDF or HTML inline. Brand logos must support safe rasterization.
 - Review actions carry the `versionId` the reviewer saw. Accept and Request changes are conditional updates; zero rows updated means `STALE_VERSION`, never a silent success.
 - Never weaken the SQL constraints or triggers (slot-state CHECKs, append-only `FileVersion` and `Activity`, one active link per request). If a test fails because of them, the code is wrong.
 - Never use `prisma db push`. Constraints and triggers live in hand-written migration SQL.

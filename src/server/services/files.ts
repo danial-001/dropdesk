@@ -82,7 +82,7 @@ export async function acceptedZip(actor: Actor, inputId: unknown, files: FileSto
     where: { id, workspaceId: actor.workspaceId },
     select: { clientName: true, slots: {
       where: { state: 'ACCEPTED', acceptedVersionId: { not: null } },
-      select: { label: true, acceptedVersion: { select: { storageKey: true, detectedType: true } } },
+      select: { label: true, acceptedVersion: { select: { storageKey: true, detectedType: true, originalName: true } } },
       orderBy: { position: 'asc' },
     } },
   });
@@ -91,7 +91,7 @@ export async function acceptedZip(actor: Actor, inputId: unknown, files: FileSto
   const used = new Set<string>();
   const entries = request.slots.flatMap(({ label, acceptedVersion }) => acceptedVersion ? [{
     key: acceptedVersion.storageKey,
-    name: `${folder}/${uniqueName(cleanFileName(label, acceptedVersion.detectedType), used)}`,
+    name: `${folder}/${uniqueName(cleanFileName(label, acceptedVersion.detectedType, acceptedVersion.originalName), used)}`,
   }] : []);
   if (!entries.length) throw new DomainError('NOT_FOUND', 'There are no accepted files to download.');
   return {

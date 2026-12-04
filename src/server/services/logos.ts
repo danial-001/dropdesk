@@ -27,6 +27,7 @@ export async function saveLogo(actor: Actor, inputId: unknown, file: File | null
     throw new DomainError('FILE_TYPE', 'Choose a PNG, JPEG, WebP or SVG for the logo.');
   }
   const preview = bytes && type ? await rasterPreview(bytes, type, 256) : null;
+  if (file && !preview) throw new DomainError('FILE_TYPE', 'That logo could not be opened. Try exporting it again.');
   const key = preview ? `logos/${actor.workspaceId}/${randomUUID()}.webp` : null;
   try {
     const removed = await db.$transaction(async (tx) => {

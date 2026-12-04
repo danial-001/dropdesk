@@ -1,0 +1,1 @@
+ALTER TYPE "FileType" ADD VALUE 'OTHER';

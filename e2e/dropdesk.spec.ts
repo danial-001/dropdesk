@@ -45,8 +45,8 @@ test('agency collects three files, returns a version, reviews and downloads the 
     await expect(client.getByText('Upload complete', { exact: true })).toHaveCount(3);
     for (const filename of ['lumen-logo.svg', 'palette.pdf', 'products.zip']) await expect(client.getByText(filename, { exact: true })).toBeVisible();
 
-    await picker(client, 'Signed contract').setInputFiles(fixture('renamed-png.pdf'));
-    await expect(client.getByText('That file is a PNG image. This slot needs PDF.')).toBeVisible();
+    await uploadOne(client, 'Signed contract', 'renamed-png.pdf');
+    await uploadOne(client, 'Brand font', { name: 'client-notes.txt', mimeType: 'text/plain', buffer: Buffer.from('Sample handoff notes') });
     await uploadOne(client, 'Signed contract', 'signed-contract.pdf');
 
     await page.goto(path);

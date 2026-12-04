@@ -103,11 +103,8 @@ export async function editRequest(actor: Actor, inputId: unknown, input: unknown
       }
       const previous = byId.get(id);
       if (!previous) throw new DomainError('NOT_FOUND');
-      if (previous.state !== 'MISSING' && (
-        previous.kind !== data.kind || previous.maxBytes !== data.maxBytes ||
-        previous.allowedTypes.join(',') !== data.allowedTypes.join(',')
-      )) {
-        throw new DomainError('SLOT_LOCKED', 'Keep the type and size settings for slots with a file.');
+      if (previous.state !== 'MISSING' && previous.maxBytes !== data.maxBytes) {
+        throw new DomainError('SLOT_LOCKED', 'Keep the size limit for slots that already have a file.');
       }
       await tx.slot.update({ where: { id }, data: { ...data, position } });
     }

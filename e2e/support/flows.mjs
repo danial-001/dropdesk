@@ -47,10 +47,11 @@ export async function shareRequest(page) {
 export async function uploadOne(page, slot, file) {
   const input = page.locator('input[type="file"]').and(page.getByLabel(`Upload ${slot}`, { exact: true }));
   const row = page.getByRole('listitem').filter({ has: input });
-  await input.setInputFiles(fixture(file));
+  const name = typeof file === 'string' ? file : file.name;
+  await input.setInputFiles(typeof file === 'string' ? fixture(file) : file);
   await expect(row.getByText('Upload complete')).toBeVisible();
   await expect(row.getByText('Uploaded', { exact: true })).toBeVisible();
-  await expect(row.getByText(file, { exact: true })).toBeVisible();
+  await expect(row.getByText(name, { exact: true })).toBeVisible();
 }
 
 export async function openReview(page, slot) {

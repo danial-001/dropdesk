@@ -1,7 +1,7 @@
 import { mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { chromium, expect as playwrightExpect } from '@playwright/test';
-import { createBrandRequest, fixture, openReview, removeWorkspace, shareRequest, signUp, uploadOne } from '../e2e/support/flows.mjs';
+import { createBrandRequest, openReview, removeWorkspace, shareRequest, signUp, uploadOne } from '../e2e/support/flows.mjs';
 
 const expect = playwrightExpect.configure({ timeout: 30_000 });
 
@@ -59,9 +59,9 @@ try {
   await portal.reload();
   await expect(portal.getByText('Please include the monochrome logo.')).toBeVisible();
 
-  const spoof = portal.locator('input[type=file]').and(portal.getByLabel('Upload Signed contract', { exact: true }));
-  await spoof.setInputFiles(fixture('renamed-png.pdf'));
-  await expect(portal.getByText('That file is a PNG image. This slot needs PDF.')).toBeVisible();
+  const picker = portal.locator('input[type=file]').and(portal.getByLabel('Upload Signed contract', { exact: true }));
+  await picker.setInputFiles({ name: 'large-draft.bin', mimeType: 'application/octet-stream', buffer: Buffer.alloc(25 * 1024 * 1024 + 1) });
+  await expect(portal.getByText(/This slot allows files up to 25 MB/)).toBeVisible();
   await shot(portal, 'upload-rejected', 390);
   await portal.reload();
 

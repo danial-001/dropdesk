@@ -11,7 +11,7 @@
 ### Primary workflow
 
 1. Isabel signs up (email + password); this creates her workspace (e.g. "Lumen Studio").
-2. She creates a request ("Brand kit for Café Lumen") from a template or from scratch: client name, contact name, due date, a short message, the client's brand colour and logo, and a list of **slots**. Each slot is one named file with an allowed file type, a size limit and a hint ("Primary logo · SVG or PDF · vector").
+2. She creates a request for Café Lumen from a template or from scratch. She can set the client and contact names, due date, message, brand colour and logo. Each file slot has a name, a size limit and an optional hint.
 3. She presses **Share request** and gets one private link with an expiry (default 7 days, 1 to 30). She copies it and sends it herself (no email sending in v1).
 4. John opens the link: a page in Café Lumen's colours with "powered by dropdesk" small in the corner. He sees each slot, its hint and its state, and uploads files (drop or choose; several at once; progress per file).
 5. Isabel sees "7 of 10 received" with a segmented progress bar and counts (missing, to review, accepted, needs changes). She opens a file in the side panel (preview, name, size, type, version history), then **Accept file** or **Request changes** with a note.
@@ -23,7 +23,7 @@
 **ADR 001: the link is a capability, and files are private.** A reviewer can check in a minute that:
 - a link can only list and upload to the slots of its own request, and only to slots that are MISSING, NEEDS_CHANGES or UPLOADED (replace before review). ACCEPTED slots are locked;
 - a link stops working everywhere (page, upload token, finalize, thumbnails) the moment it expires, is revoked, or the request is closed;
-- a file renamed to look like something else (a PNG renamed `contract.pdf`, an `.exe` renamed `logo.png`) is rejected by its bytes with a friendly message;
+- the service verifies the byte count before committing an upload and detects supported preview formats from signatures;
 - stored files are never public: originals are downloaded only through an authorized route, as attachments.
 
 **ADR 002: you can only accept the exact version you reviewed.** If the client replaces a file while the agency is looking at the old one, pressing Accept does **not** accept the new, unseen file. The database refuses (a conditional update pinned to `versionId`), and the panel says: "John replaced this file a few seconds ago. Review version 2 before accepting." This is the race the demo video shows live, the way LoanShelf showed its booking race.
@@ -37,7 +37,7 @@
 | F3 | Overview | Counts (open requests, files to review, links expiring within 48 h), "needs your attention" list, recent activity. |
 | F4 | Requests list | Cards/rows with client, progress bar, due date, link state; filter Open / Closed; search. |
 | F5 | Create / edit request | Client name, contact name, due date, message, client brand colour (with automatic readable text colour, see design), client logo, slots (add, reorder by keyboard and drag, remove while empty). Start from a Brand kit template or blank. |
-| F6 | Slots | Label, hint, kind (Logo/vector, Image, Document, Font, Archive), allowed types derived from kind (editable subset), max size (default per kind, cap 50 MB), required/optional. |
+| F6 | Slots | Label, hint, category, max size (default per template category, cap 50 MB), required/optional. All formats can be uploaded. |
 | F7 | Share link | Create, copy, extend, revoke, regenerate (old one dies). One active link per request (DB-enforced). Expiry 1–30 days. Shows "Link expires in 5 days". |
 | F8 | Client upload page `/r/[token]` | Branded header, greeting ("Hi John, we need 3 more files"), slot list with states, hints, notes from the agency, multi-file upload with per-file progress, replace before review, mobile-first, "Secure link · files are stored privately · link open until 16 Dec", powered-by footer. Friendly closed/expired page. |
 | F9 | Upload pipeline | Direct-to-storage upload into quarantine → finalize: auth re-check, size check, magic-byte sniff, SHA-256, thumbnail, move to final key, create `FileVersion`, update slot, write activity. All or nothing. |
@@ -55,17 +55,17 @@
 
 Team invites and roles beyond OWNER; sending email or SMS; client accounts; virus/malware scanning (stated as a limitation, with the mitigations we do have); previews of PDF pages and font glyph rendering (icons instead); comments threads (one note per review decision only); payments; custom domains; file editing; integrations (Drive, Dropbox); dark theme.
 
-### Allowed file types (magic-byte allow-list)
+### File formats and size limits
 
-| Kind | Types | Default max |
-|---|---|---|
-| Logo / vector | SVG (text sniff: XML root `<svg`, reject if it contains `<script`, `on*=` handlers, `javascript:`, `<foreignObject`, external `href`), PDF, EPS/AI (PDF-compatible header) | 10 MB |
-| Image | PNG, JPEG, WebP, HEIC/HEIF (stored; thumbnail if sharp can decode it) | 25 MB |
-| Document | PDF, DOCX, XLSX, PPTX (ZIP container with the right `[Content_Types].xml` part) | 25 MB |
-| Font | WOFF2, WOFF, OTF, TTF | 10 MB |
-| Archive | ZIP (stored only, **never extracted**) | 50 MB |
+| Template category | Default limit |
+|---|---|
+| Logo / vector | 10 MB |
+| Image | 25 MB |
+| Document | 25 MB |
+| Font | 10 MB |
+| Archive | 50 MB |
 
-Reject everything else, including HTML, JS, executables (MZ, ELF, Mach-O), and anything whose bytes disagree with its slot. Messages follow the voice: "That file is a PNG image, not a PDF. This slot needs a PDF." / "That PDF is 31 MB. The limit is 25 MB. Try exporting it with smaller images."
+Every slot accepts arbitrary file formats within its configured limit. DropDesk uses the actual byte count for validation and identifies supported formats by signature. Uploaded originals are private attachments. Images with supported signatures can receive a server-generated raster preview. Brand logos require a safe raster preview because the app displays them on the client portal.
 ## Demo data
 
 The seed creates the Brand kit, Website launch and Event photography templates. Sample people and businesses appear in tests and the recorded demo.

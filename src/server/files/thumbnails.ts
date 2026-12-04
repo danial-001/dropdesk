@@ -1,5 +1,4 @@
 import sharp from 'sharp';
-import { DomainError } from '@/domain/errors';
 import type { FileType } from '@/domain/slots';
 
 const previewTypes = new Set<FileType>(['SVG', 'PNG', 'JPEG', 'WEBP', 'HEIF']);
@@ -12,7 +11,6 @@ export async function rasterPreview(bytes: Buffer, type: FileType, width = 480) 
     const webp = await image.autoOrient().resize(width, width, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 82 }).toBuffer();
     return { webp, width: autoOrient?.width ?? originalWidth, height: autoOrient?.height ?? originalHeight };
   } catch {
-    if (type === 'HEIF') return null;
-    throw new DomainError('FILE_TYPE', 'That image could not be opened. Try exporting it again.');
+    return null;
   }
 }

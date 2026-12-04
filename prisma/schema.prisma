@@ -41,6 +41,7 @@ enum FileType {
   OTF
   TTF
   ZIP
+  OTHER
 }
 
 enum SlotState {

@@ -74,7 +74,7 @@ CSP with nonces; `frame-ancestors 'none'`; `Referrer-Policy: no-referrer` on `/r
 
 ### ADRs to write
 
-001 capability links and private storage · 002 version-pinned review · 003 direct-to-storage uploads with quarantine and finalize · 004 JWT sessions and per-workspace tenancy · 005 magic-byte allow-list and safe previews · 006 live-demo limits and retention sweep.
+001 capability links and private storage · 002 version-pinned review · 003 direct-to-storage uploads with quarantine and finalize · 004 JWT sessions and per-workspace tenancy · 005 signature-based metadata and safe previews · 006 live-demo limits and retention sweep.
 
 ## Implementation notes
 

@@ -7,7 +7,7 @@ import { assertCan, type Actor } from '@/server/policies';
 
 const includeSlots = {
   slots: { orderBy: { position: 'asc' as const }, select: {
-    label: true, hint: true, kind: true, allowedTypes: true, maxBytes: true, required: true,
+    label: true, hint: true, kind: true, maxBytes: true, required: true,
   } },
 };
 
